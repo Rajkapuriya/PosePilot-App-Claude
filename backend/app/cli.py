@@ -54,6 +54,18 @@ async def seed_legal_drafts(db: AsyncSession, base_url: str, version: str = "0.1
     return created
 
 
+def export_openapi(path: str) -> None:
+    """Write the OpenAPI document used to generate typed clients (mobile/admin)."""
+    import json
+    from pathlib import Path
+
+    from app.core.config import Settings
+    from app.main import create_app
+
+    spec = create_app(Settings(env="local")).openapi()
+    Path(path).write_text(json.dumps(spec, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
 async def _main(cmd: str, base_url: str) -> None:
     settings = get_settings()
     engine = create_engine(settings)
@@ -68,7 +80,11 @@ async def _main(cmd: str, base_url: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["seed-legal"])
+    parser.add_argument("command", choices=["seed-legal", "export-openapi"])
     parser.add_argument("--base-url", default="https://legal.example.invalid")
+    parser.add_argument("--out", default="openapi.json")
     args = parser.parse_args()
-    asyncio.run(_main(args.command, args.base_url))
+    if args.command == "export-openapi":
+        export_openapi(args.out)
+    else:
+        asyncio.run(_main(args.command, args.base_url))
