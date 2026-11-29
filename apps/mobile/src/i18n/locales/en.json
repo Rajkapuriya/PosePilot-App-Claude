@@ -1,5 +1,7 @@
 {
-  "_meta": { "status": "source" },
+  "_meta": {
+    "status": "source"
+  },
   "common": {
     "continue": "Continue",
     "back": "Back",
@@ -92,18 +94,23 @@
     "greeting": "Hi, {{name}}",
     "greetingNoName": "Hi there",
     "firstRunTitle": "Get set up",
-    "verifyEmail": "Verify your email to secure your account.",
+    "verifyEmail": "Verify your email to secure your account and receive your free preview credits.",
     "resendVerification": "Resend verification email",
     "verificationSent": "Verification email sent.",
-    "comingNext": "Photoshoots, pose previews and saved sessions arrive in the next release."
+    "startPhotoshoot": "Start a photoshoot",
+    "myPhotos": "My reference photos",
+    "browsePoses": "Browse poses",
+    "recent": "Recent photoshoots",
+    "step1": "Add a few photos of yourself.",
+    "step2": "Add a photo of the place you are.",
+    "step3": "Pick a style and create previews.",
+    "shootA11y": "{{style}} photoshoot",
+    "shootStatus": "{{status}} · {{delivered}} of {{total}} previews",
+    "notGenerated": "Not generated yet"
   },
   "placeholders": {
-    "exploreTitle": "Pose library",
-    "exploreBody": "Browse poses by place, occasion and style. Coming in the next release.",
     "cameraTitle": "Guided camera",
-    "cameraBody": "Live pose guidance will be available here. Camera access is only requested when you open it.",
-    "collectionsTitle": "Your collections",
-    "collectionsBody": "Saved poses, trips and photos will appear here."
+    "cameraBody": "Live pose guidance will be available here. Camera access is only requested when you open it."
   },
   "profile": {
     "title": "Profile",
@@ -142,9 +149,293 @@
     "SESSION_REVOKED": "You've been signed out. Please sign in again.",
     "CONSENT_DOCUMENT_OUTDATED": "A document was updated. Please review it again.",
     "FEATURE_DISABLED": "This feature isn't available right now.",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "CONSENT_REQUIRED": "This needs your permission first. You can turn it on in Privacy choices.",
+    "NOT_FOUND": "This item no longer exists.",
+    "CONFLICT": "This has already been done.",
+    "MEDIA_TOO_LARGE": "This photo is too large.",
+    "MEDIA_NOT_READY": "This photo is still being checked or couldn't be used.",
+    "INVALID_STATE": "This can't be done right now.",
+    "REFERENCE_LIMIT": "You've reached the limit for reference photos or profiles.",
+    "REFERENCE_IMAGES_REQUIRED": "Add at least one checked photo to your reference profile.",
+    "SCENE_ANALYSIS_REQUIRED": "Analyse the destination photo first.",
+    "NO_MATCHING_POSES": "No poses match these settings. Try fewer filters.",
+    "INSUFFICIENT_CREDITS": "You don't have enough credits for this.",
+    "GENERATION_DISABLED": "Preview creation is temporarily unavailable. Please try again later.",
+    "GENERATION_IN_PROGRESS": "A generation is already running. Please wait for it to finish.",
+    "AI_BUDGET_EXHAUSTED": "Preview creation is paused for today. Please try again tomorrow.",
+    "IDEMPOTENCY_CONFLICT": "Something went wrong. Please try again."
   },
   "offline": {
     "banner": "You're offline. Some features are unavailable."
+  },
+  "styles": {
+    "casual": "Casual",
+    "travel": "Travel",
+    "editorial": "Editorial",
+    "candid": "Candid",
+    "street": "Street",
+    "cinematic": "Cinematic",
+    "calm": "Calm",
+    "joyful": "Joyful",
+    "romantic": "Romantic",
+    "cosy": "Cosy",
+    "business": "Business"
+  },
+  "studio": {
+    "title": "New photoshoot",
+    "credits": "Credits: {{count}}",
+    "creditsA11y": "You have {{count}} credits",
+    "mockBadge": "MOCK",
+    "aiBadge": "AI preview",
+    "verifyForCredits": "Verify your email to receive free preview credits.",
+    "aiDisclaimer": "Previews are AI-generated guides, not real photos, and may not match your likeness exactly.",
+    "mockNotice": "Development mode: previews are mock images, not AI. They show the planned pose only.",
+    "whoTitle": "Who is in the photo?",
+    "noProfiles": "Add a reference profile with at least one checked photo first.",
+    "manageProfiles": "Manage reference photos",
+    "whereTitle": "Where are you?",
+    "destinationUnnamed": "Destination",
+    "selected": "Selected",
+    "analyzing": "Analysing the scene…",
+    "viewAnalysis": "View scene details",
+    "analysisFailed": "We couldn't analyse this photo. Try again.",
+    "analyze": "Analyse scene",
+    "styleTitle": "Style",
+    "optionsTitle": "Options",
+    "posture": "Posture",
+    "postures": {
+      "any": "Any",
+      "standing": "Standing",
+      "seated": "Seated"
+    },
+    "accessibility": "Accessibility",
+    "access": {
+      "wheelchair_friendly": "Wheelchair friendly",
+      "low_mobility": "Low mobility",
+      "no_arms_raised": "No raised arms"
+    },
+    "difficulty": "Maximum difficulty",
+    "difficulties": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Any"
+    },
+    "orientation": "Orientation",
+    "orientations": {
+      "portrait": "Portrait",
+      "landscape": "Landscape"
+    },
+    "count": "Number of previews",
+    "costLine": "Uses {{cost}} credits · You have {{available}}",
+    "generate": "Create {{count}} previews"
+  },
+  "job": {
+    "title": "Creating your previews",
+    "steps": {
+      "queued": "Waiting to start",
+      "validating": "Checking your photos",
+      "rendering": "Creating previews",
+      "done": "Finished"
+    },
+    "success": "All previews are ready.",
+    "partial": "Some previews couldn't be created. Credits refunded: {{count}}.",
+    "failed": "We couldn't create previews this time. All credits were refunded.",
+    "cancelled": "Cancelled. Credits refunded: {{count}}.",
+    "keepGoing": "You can leave this screen; your previews keep generating.",
+    "poseN": "Pose {{n}}",
+    "poseStatus": {
+      "queued": "Waiting",
+      "rendering": "Creating…",
+      "delivered": "Ready",
+      "failed": "Failed — refunded",
+      "cancelled": "Cancelled — refunded"
+    },
+    "status": {
+      "queued": "Waiting",
+      "running": "In progress",
+      "completed": "Completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "cancel": "Cancel generation",
+    "cancelling": "Cancelling after the current preview…",
+    "done": "See my collections",
+    "creditsLine": "Credits — reserved: {{reserved}}, used: {{settled}}, refunded: {{refunded}}"
+  },
+  "pose": {
+    "untitled": "Pose",
+    "previewA11y": "AI preview of the pose: {{title}}",
+    "previewDisclaimer": "AI-generated guide — not a real photograph.",
+    "save": "Save pose",
+    "unsave": "Remove from saved",
+    "englishOnly": "Instructions are currently available in English only.",
+    "subjectTab": "For you",
+    "photographerTab": "For the photographer",
+    "cameraSetup": "Camera setup",
+    "cameraLine": "{{orientation}} · {{height}} · {{zoom}} · {{framing}}",
+    "heights": {
+      "low": "Low",
+      "waist": "Waist height",
+      "chest": "Chest height",
+      "eye": "Eye level",
+      "high": "High"
+    },
+    "framings": {
+      "close_up": "Close-up",
+      "half_body": "Waist up",
+      "full_body": "Full body",
+      "wide": "Wide"
+    },
+    "mistakes": "Avoid",
+    "setupTime": "About {{minutes}} min to set up",
+    "compareTitle": "Took the photo?",
+    "compareBody": "Add your real photo to compare it with this pose. Live camera guidance arrives in a later update.",
+    "regenerate": "Regenerate this pose (1 credit)"
+  },
+  "capture": {
+    "title": "Your photo",
+    "aiLabel": "AI preview",
+    "realLabel": "Your photo",
+    "tips": "Photo tips",
+    "rateTitle": "How did it turn out?",
+    "stars": "{{count}}★",
+    "nailedIt": "Nailed it",
+    "tryAgain": "Want to retry",
+    "delete": "Delete photo"
+  },
+  "hints": {
+    "low_resolution": "The photo is quite small — move closer or use the main camera.",
+    "too_dark": "The photo is dark — find more light.",
+    "too_bright": "The photo is very bright — avoid direct sun on the lens.",
+    "low_contrast": "The photo looks flat — try a different angle to the light.",
+    "possibly_blurry": "The photo may be blurry — hold still or tap to focus.",
+    "generic": "Try a clearer photo for better results."
+  },
+  "upload": {
+    "uploading": "Uploading and checking your photo…",
+    "cameraDenied": "Camera access is off. You can allow it in Settings, or choose a photo instead.",
+    "openSettings": "Open Settings",
+    "choose": "Choose photo",
+    "takePhoto": "Take photo",
+    "rejected": {
+      "too_large": "This photo is too large.",
+      "policy": "This photo can't be used under our content rules.",
+      "corrupt": "This file couldn't be read as a photo.",
+      "unsupported_type": "Use a JPEG, PNG, WebP or HEIC photo.",
+      "too_many_pixels": "This photo's resolution is too high.",
+      "too_small": "This photo is too small. Use a larger photo.",
+      "unknown": "This photo couldn't be used. Try another one."
+    }
+  },
+  "references": {
+    "title": "Reference photos",
+    "body": "Photos of you that personalise your previews. They're stored privately and only used for your account.",
+    "emptyTitle": "No reference profiles yet",
+    "emptyBody": "Create one below and add a few clear photos.",
+    "photoCount": "{{count}} of {{max}} photos ready",
+    "newTitle": "New profile",
+    "label": "Name",
+    "attest": "These are photos of me (I'm 18 or older)",
+    "create": "Create profile",
+    "tips": "Use clear, well-lit photos: one face-forward selfie and one full-body photo work best.",
+    "privacy": "We don't create face templates or biometric data from your photos.",
+    "roles": {
+      "selfie": "Selfie",
+      "full_body": "Full body",
+      "other": "Other"
+    },
+    "checking": "Checking…",
+    "removePhoto": "Remove this photo",
+    "remove": "Remove",
+    "full": "This profile already has {{max}} photos.",
+    "photoType": "Photo type",
+    "deleteProfile": "Delete profile and its photos"
+  },
+  "destination": {
+    "mockAnalysis": "Development mode: this is a basic mock analysis, not AI scene understanding.",
+    "lighting": "Lighting",
+    "zones": "Good spots to stand",
+    "quality": {
+      "soft": "Soft light",
+      "hard": "Harsh light",
+      "mixed": "Mixed light",
+      "low": "Low light"
+    },
+    "time": {
+      "day": "Daytime",
+      "golden_hour": "Golden hour",
+      "blue_hour": "Blue hour",
+      "night": "Night",
+      "indoor": "Indoors",
+      "unknown": "Time unknown"
+    },
+    "direction": {
+      "front": "Light from the front",
+      "side": "Side light",
+      "back": "Backlit",
+      "top": "Overhead light",
+      "unknown": "Direction unknown"
+    },
+    "hazards": {
+      "water_edge": "Water's edge nearby — stay well back.",
+      "cliff_edge": "Edges or drops nearby — keep a safe distance.",
+      "traffic": "Traffic nearby — stay off the road.",
+      "crowd": "Crowded area — be considerate and watch your belongings.",
+      "uneven_ground": "Uneven ground — avoid quick moves.",
+      "slippery": "Possibly slippery surface — move carefully.",
+      "restricted_area": "Respect barriers and local rules.",
+      "other": "Be aware of your surroundings."
+    },
+    "status": {
+      "none": "Not analysed yet.",
+      "pending": "Analysing…",
+      "ready": "Analysis ready.",
+      "failed": "Analysis failed. Try again from the photoshoot screen."
+    },
+    "startHere": "Start a photoshoot",
+    "delete": "Delete destination"
+  },
+  "library": {
+    "title": "Pose library",
+    "search": "Search poses",
+    "filters": {
+      "seated": "Seated",
+      "wheelchair": "Wheelchair friendly",
+      "couples": "Couples",
+      "easy": "Easy",
+      "saved": "Saved"
+    },
+    "emptyTitle": "No poses match",
+    "emptyBody": "Try removing a filter.",
+    "postures": {
+      "standing": "Standing",
+      "seated": "Seated",
+      "leaning": "Leaning",
+      "walking": "Walking"
+    },
+    "people": "People: {{count}}",
+    "englishOnly": "Pose guidance is currently in English only.",
+    "tryTitle": "Try this pose",
+    "tryBody": "Take or choose a photo of yourself in this pose to keep it with your photos."
+  },
+  "collections": {
+    "title": "Collections",
+    "tabs": {
+      "saved": "Saved",
+      "previews": "Previews",
+      "photos": "My photos",
+      "places": "Places"
+    },
+    "empty": {
+      "savedTitle": "Nothing saved yet",
+      "savedBody": "Save poses you like from your previews or the pose library.",
+      "previewsTitle": "No previews yet",
+      "previewsBody": "Start a photoshoot to create pose previews.",
+      "photosTitle": "No photos yet",
+      "photosBody": "Add a real photo from a pose to compare it with the preview.",
+      "placesTitle": "No places yet",
+      "placesBody": "Destinations you add appear here."
+    }
   }
 }
