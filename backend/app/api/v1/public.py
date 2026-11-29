@@ -39,7 +39,14 @@ async def app_config(c: ContainerDep) -> dict[str, Any]:
         "app_name": s.app_name,
         "min_supported_version": s.min_supported_app_version,
         "features": s.feature_flags,
-        "limits": {"max_upload_bytes": s.max_upload_bytes, "min_image_short_side": 512},
+        "limits": {
+            "max_upload_bytes": s.max_upload_bytes,
+            "min_image_short_side": s.min_image_short_side,
+            "max_previews_per_photoshoot": s.generation_max_previews,
+        },
+        "credits_per_preview": s.credits_per_preview,
+        # Lets the app label previews honestly as mock output in development builds.
+        "ai_provider_is_mock": c.ai.is_mock,
         "supported_locales": ["en", "hi", "gu"],
     }
 

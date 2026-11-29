@@ -37,8 +37,11 @@ def redact_processor(
 
 
 def configure_logging(level: str = "INFO", json_output: bool = True) -> None:
+    from app.core.telemetry import trace_context_processor
+
     shared: list[Any] = [
         structlog.contextvars.merge_contextvars,
+        trace_context_processor,
         structlog.processors.add_log_level,
         structlog.processors.TimeStamper(fmt="iso", utc=True),
         redact_processor,

@@ -34,6 +34,7 @@ from app.core.db import create_engine, create_sessionmaker
 from app.core.errors import AppError, ErrorCode
 from app.main import create_app
 from app.models.user import AuthProvider
+from app.providers.ai.mock import MockFaults, build_mock_providers
 from app.providers.email import InMemoryEmailSender
 from app.providers.moderation import MockModerationService
 from app.providers.storage import S3ObjectStorage
@@ -89,6 +90,17 @@ def database_url(pg_base_uri: str) -> str:
     cfg.set_main_option("script_location", str(BACKEND_DIR / "migrations"))
     cfg.set_main_option("sqlalchemy.url", url)
     command.upgrade(cfg, "head")
+
+    async def seed() -> None:
+        from app.core.db import create_engine as make_engine
+        from app.services.pose_library import seed_pose_templates
+
+        engine = make_engine(Settings(env="test", database_url=url))
+        async with create_sessionmaker(engine)() as db:
+            await seed_pose_templates(db)
+        await engine.dispose()
+
+    asyncio.run(seed())
     return url
 
 
@@ -104,7 +116,11 @@ def settings(database_url: str) -> Settings:
         log_json=False,
         log_level="WARNING",
         rl_auth_per_ip_per_min=1000,
-        feature_flags={"guest_mode": True, "generation.enabled": False},
+        feature_flags={
+            "guest_mode": True,
+            "generation.enabled": True,
+            "references.authorized_others": False,
+        },
     )
 
 
@@ -131,7 +147,14 @@ class FakeSocialVerifier:
 
 
 @pytest.fixture(scope="session")
-async def container(settings: Settings, aws: None) -> AsyncIterator[Container]:
+def ai_faults() -> MockFaults:
+    return MockFaults()
+
+
+@pytest.fixture(scope="session")
+async def container(
+    settings: Settings, aws: None, ai_faults: MockFaults
+) -> AsyncIterator[Container]:
     engine = create_engine(settings)
     redis = FakeAsyncRedis(decode_responses=True)
     c = Container(
@@ -150,19 +173,27 @@ async def container(settings: Settings, aws: None) -> AsyncIterator[Container]:
         tasks=RecordingTaskQueue(),
         social=FakeSocialVerifier(),
         moderation=MockModerationService(),
+        ai=build_mock_providers(ai_faults),
     )
     yield c
     await engine.dispose()
 
 
+# pose_templates is seeded once per session and intentionally not truncated.
 TABLES = (
     "refresh_tokens, user_sessions, one_time_tokens, auth_identities, consent_records, "
-    "media_assets, user_profiles, users, legal_document_versions, audit_logs"
+    "media_assets, user_profiles, users, legal_document_versions, audit_logs, "
+    "reference_profiles, reference_images, destinations, scene_analyses, "
+    "photoshoot_sessions, photoshoot_reference_profiles, generation_jobs, generated_poses, "
+    "pose_instructions, favorite_poses, captured_photos, credit_balances, credit_ledger, "
+    "ai_provider_usage"
 )
 
 
 @pytest.fixture(autouse=True)
-async def _clean(container: Container) -> AsyncIterator[None]:
+async def _clean(container: Container, ai_faults: MockFaults) -> AsyncIterator[None]:
+    ai_faults.clear()
+    container.settings.feature_flags["generation.enabled"] = True
     async with container.engine.begin() as conn:
         # TRUNCATE does not fire row-level append-only triggers.
         await conn.execute(text(f"TRUNCATE {TABLES} CASCADE"))

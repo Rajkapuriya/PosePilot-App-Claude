@@ -29,6 +29,9 @@ def _ensure() -> tuple[asyncio.AbstractEventLoop, Container]:
 
 @worker_process_init.connect
 def _init(**_: Any) -> None:
+    from app.core.telemetry import instrument_celery
+
+    instrument_celery(get_settings())
     _ensure()
 
 
@@ -44,4 +47,4 @@ def run_async(factory: "type[Any] | Any", *args: Any) -> Any:
     return loop.run_until_complete(coro)
 
 
-from app.workers.tasks import media  # noqa: E402,F401
+from app.workers.tasks import ai, maintenance, media  # noqa: E402,F401

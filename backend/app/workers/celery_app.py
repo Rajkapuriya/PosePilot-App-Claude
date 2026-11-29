@@ -23,4 +23,14 @@ celery_app.conf.update(
     result_backend=None,
     broker_connection_retry_on_startup=True,
     timezone="UTC",
+    beat_schedule={
+        "recover-generation-jobs": {
+            "task": "maintenance.recover_generation_jobs",
+            "schedule": 300.0,
+        },
+        "reconcile-credits": {
+            "task": "maintenance.reconcile_credits",
+            "schedule": 24 * 3600.0,
+        },
+    },
 )
