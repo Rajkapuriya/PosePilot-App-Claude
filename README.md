@@ -4,7 +4,7 @@
 
 An AI camera assistant that helps people take better **real** photographs: personalised pose previews for their location, step-by-step instructions, and live on-device pose guidance.
 
-**Status:** Phase 1 (Foundation) — see [docs/phase-1-report.md](docs/phase-1-report.md). Not production-ready; legal documents are unreviewed drafts.
+**Status:** Phase 2 (Core AI photoshoot MVP, **mock AI provider**) — see [docs/phase-2-report.md](docs/phase-2-report.md). Not production-ready; legal documents are unreviewed drafts. Phone testing: [docs/device-testing.md](docs/device-testing.md).
 
 ## Repository layout
 
