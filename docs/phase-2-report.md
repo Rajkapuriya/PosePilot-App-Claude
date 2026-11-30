@@ -101,3 +101,12 @@ Expected costs once real providers are approved (from Phase 0, doc 10):
   - Gemini and OpenAI API keys with hard spend caps (about $50 for the bake-off), plus a moderation provider;
   - an Apple Developer account, if you test on an iPhone.
 - **Phase 3:** VisionCamera dev build, MoveNet frame processor, skeleton/silhouette overlay, pose matcher and guidance engine, TTS and haptics, timer and auto-capture, tripod and couple modes, offline pose pack, unsupported-device fallback.
+
+## Corrections (added 2026-11-30)
+Found while building Phase 3 and fixed there:
+- **Retrying after a failed "Create" reused the old options** if you had changed them in between.
+- **Pose figures were about 25% too narrow** in portrait (and too wide in landscape), because square-space coordinates were stored as if the frame were square.
+- **The device guide described a development build, but `expo-dev-client` was not installed.**
+- **Photos reported with pre-rotation sizes could have been distorted** by the on-device resize.
+- **Unneeded permissions** (a Face ID usage string; drawing over other apps in release builds) were present.
+- **The test database lived in the Windows temp folder**, where system cleanup corrupted it.
