@@ -8,7 +8,6 @@
 import asyncio
 import os
 import subprocess
-import tempfile
 import time
 from collections.abc import AsyncIterator, Iterator
 from dataclasses import dataclass, field
@@ -59,7 +58,9 @@ def pg_base_uri() -> Iterator[str]:
     if external:
         yield external
         return
-    data_dir = Path(tempfile.gettempdir()) / "posepilot-pgserver-tests"
+    # Not in the OS temp folder: Windows cleanup removes empty directories Postgres needs.
+    data_dir = BACKEND_DIR / ".testdata" / "postgres"
+    data_dir.parent.mkdir(exist_ok=True)
     last_error: Exception | None = None
     for _ in range(3):
         try:

@@ -123,11 +123,17 @@ class InstructionWriter(Protocol):
 @dataclass(frozen=True, slots=True)
 class AIProviders:
     name: str
+    # Who renders previews. Can differ from `name` (e.g. Gemini text + mock images), and is what
+    # decides whether the app must label previews as mock.
+    image_provider: str
     scene: SceneAnalyzer
     generator: ImageGenerator
     judge: QualityJudge
     writer: InstructionWriter
+    # True when the scene provider may train on inputs: needs the user's research consent.
+    scene_trains_on_inputs: bool = False
+    scene_fallback: SceneAnalyzer | None = None
 
     @property
     def is_mock(self) -> bool:
-        return self.name == "mock"
+        return self.image_provider == "mock"

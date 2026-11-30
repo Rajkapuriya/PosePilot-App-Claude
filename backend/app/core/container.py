@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from app.core.config import Settings
 from app.core.db import create_engine, create_sessionmaker
 from app.core.telemetry import instrument_engine
+from app.providers.ai.gemini import build_gemini_providers
 from app.providers.ai.mock import build_mock_providers
 from app.providers.ai.ports import AIProviders
 from app.providers.email import EmailSender, InMemoryEmailSender, SmtpEmailSender
@@ -48,6 +49,8 @@ def _build_moderation(settings: Settings) -> ModerationService:
 def _build_ai(settings: Settings) -> AIProviders:
     if settings.ai_provider == "mock":
         return build_mock_providers()
+    if settings.ai_provider == "gemini":
+        return build_gemini_providers(settings)
     # Real adapters are added after API keys with spend caps are approved (Phase 0, doc 03).
     raise NotImplementedError(f"AI provider '{settings.ai_provider}' is not implemented yet")
 

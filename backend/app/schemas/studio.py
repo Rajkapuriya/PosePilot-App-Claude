@@ -208,11 +208,21 @@ class PoseDetailOut(GeneratedPoseOut):
 
 
 # ------------------------------------------------------------------ captures
+class CaptureAlignment(ApiModel):
+    """Summary of on-device guidance at the moment of capture (no frames, no keypoints, no GPS)."""
+
+    score: Annotated[int, Field(ge=0, le=100)]
+    state: Literal["adjust", "almost", "hold"]
+    visible_joints: Annotated[int, Field(ge=0, le=17)]
+    mode: Literal["solo", "tripod"]
+
+
 class CaptureIn(ApiModel):
     media_id: uuid.UUID
     generated_pose_id: uuid.UUID | None = None
     template_id: uuid.UUID | None = None
     capture_mode: CaptureMode = CaptureMode.UPLOAD
+    alignment: CaptureAlignment | None = None
 
 
 class CaptureFeedbackIn(ApiModel):
@@ -230,6 +240,7 @@ class CaptureOut(ApiModel):
     compare_preview: SignedImage | None
     compare_is_mock: bool = False
     compare_title: str | None
+    alignment: CaptureAlignment | None
     user_rating: int | None
     success: bool | None
     created_at: datetime

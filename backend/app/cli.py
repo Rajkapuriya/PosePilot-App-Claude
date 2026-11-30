@@ -66,6 +66,65 @@ def export_openapi(path: str) -> None:
     Path(path).write_text(json.dumps(spec, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def offline_pose_pack() -> dict[str, object]:
+    """Poses bundled in the app so guided capture works without a connection."""
+    from app.data.pose_templates import LICENCE, template_rows
+
+    keys = [
+        "slug",
+        "title",
+        "description",
+        "category",
+        "posture",
+        "difficulty",
+        "orientation",
+        "participants_min",
+        "participants_max",
+        "accessibility_tags",
+        "safety_tags",
+        "setup_minutes",
+        "target_keypoints",
+        "guidance",
+    ]
+    poses = [{k: row[k] for k in keys} for row in template_rows()]
+    return {"version": 1, "licence": LICENCE, "poses": poses}
+
+
+def export_pose_pack(path: str) -> None:
+    import json
+    from pathlib import Path
+
+    text = json.dumps(offline_pose_pack(), ensure_ascii=False, separators=(",", ":")) + "\n"
+    Path(path).write_text(text, encoding="utf-8", newline="\n")
+
+
+async def check_gemini() -> None:
+    """Live check of PP_GEMINI_API_KEY using a generated picture only (no personal data)."""
+    import io
+
+    from PIL import Image, ImageDraw
+
+    from app.providers.ai.gemini import build_gemini_providers
+    from app.providers.ai.ports import ImageInput, ProviderError
+
+    settings = get_settings()
+    ai = build_gemini_providers(settings)
+    img = Image.new("RGB", (640, 480), (120, 180, 240))
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([0, 300, 640, 480], fill=(225, 200, 150))
+    draw.ellipse([480, 40, 560, 120], fill=(255, 220, 80))
+    out = io.BytesIO()
+    img.save(out, format="JPEG")
+    try:
+        result = await ai.scene.analyze(ImageInput(out.getvalue(), "image/jpeg", "scene"), "en")
+    except ProviderError as exc:
+        raise SystemExit(f"Gemini check failed: {type(exc).__name__}: {exc}") from None
+    print(  # noqa: T201
+        f"OK  model={settings.gemini_model} tier={settings.gemini_tier} "
+        f"environment={result.result.environment}\n    {result.result.summary}"
+    )
+
+
 async def _main(cmd: str, base_url: str) -> None:
     settings = get_settings()
     engine = create_engine(settings)
@@ -85,11 +144,18 @@ async def _main(cmd: str, base_url: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["seed-legal", "seed-poses", "export-openapi"])
+    parser.add_argument(
+        "command",
+        choices=["seed-legal", "seed-poses", "export-openapi", "export-poses", "check-gemini"],
+    )
     parser.add_argument("--base-url", default="https://legal.example.invalid")
     parser.add_argument("--out", default="openapi.json")
     args = parser.parse_args()
     if args.command == "export-openapi":
         export_openapi(args.out)
+    elif args.command == "export-poses":
+        export_pose_pack(args.out)
+    elif args.command == "check-gemini":
+        asyncio.run(check_gemini())
     else:
         asyncio.run(_main(args.command, args.base_url))

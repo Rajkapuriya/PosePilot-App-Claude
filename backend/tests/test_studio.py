@@ -162,6 +162,19 @@ async def test_pose_library_filters_and_favorites(
     assert {"slug": "casual", "i18n_key": "styles.casual"} in styles
 
 
+def test_bundled_offline_pose_pack_is_up_to_date() -> None:
+    import json
+    from pathlib import Path
+
+    from app.cli import offline_pose_pack
+
+    repo = Path(__file__).resolve().parents[2]
+    pack = json.loads(
+        (repo / "apps/mobile/src/features/camera/offlinePoses.json").read_text(encoding="utf-8")
+    )
+    assert pack == json.loads(json.dumps(offline_pose_pack())), "run: app.cli export-poses"
+
+
 def test_planner_respects_accessibility_and_hazards() -> None:
     from types import SimpleNamespace
     from typing import Any, cast
@@ -219,9 +232,15 @@ async def test_capture_and_compare_with_feedback(client: AsyncClient, container:
     pose = (await client.get(f"{API}/generation-jobs/{job['id']}", headers=h)).json()["poses"][0]
 
     media_id = await upload(client, container, token, "capture")
+    alignment = {"score": 91, "state": "hold", "visible_joints": 17, "mode": "tripod"}
     resp = await client.post(
         f"{API}/captures",
-        json={"media_id": media_id, "generated_pose_id": pose["id"], "capture_mode": "manual"},
+        json={
+            "media_id": media_id,
+            "generated_pose_id": pose["id"],
+            "capture_mode": "auto",
+            "alignment": alignment,
+        },
         headers=h,
     )
     assert resp.status_code == 201, resp.text
@@ -229,6 +248,13 @@ async def test_capture_and_compare_with_feedback(client: AsyncClient, container:
     assert capture["photo"]["url"] and capture["compare_preview"]["url"]
     assert capture["compare_title"] == pose["title"]
     assert capture["compare_is_mock"] is True
+    assert capture["alignment"] == alignment and capture["capture_mode"] == "auto"
+    bad = await client.post(
+        f"{API}/captures",
+        json={"media_id": media_id, "alignment": {**alignment, "gps": "19.07,72.87"}},
+        headers=h,
+    )
+    assert bad.status_code == 422  # unknown fields (e.g. location) are refused
     again = await client.post(
         f"{API}/captures", json={"media_id": media_id, "generated_pose_id": pose["id"]}, headers=h
     )

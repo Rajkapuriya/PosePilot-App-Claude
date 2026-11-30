@@ -47,6 +47,8 @@ async def app_config(c: ContainerDep) -> dict[str, Any]:
         "credits_per_preview": s.credits_per_preview,
         # Lets the app label previews honestly as mock output in development builds.
         "ai_provider_is_mock": c.ai.is_mock,
+        # True on the free Gemini tier: the app must explain what research consent allows.
+        "scene_ai_trains_on_inputs": c.ai.scene_trains_on_inputs,
         "supported_locales": ["en", "hi", "gu"],
     }
 

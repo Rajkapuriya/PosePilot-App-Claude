@@ -29,7 +29,7 @@ def _svc(db: DbDep, c: ContainerDep) -> PhotoshootService:
         db,
         c.settings,
         c.storage,
-        provider_name=c.ai.name,
+        provider_name=c.ai.image_provider,
         tasks=c.tasks,
         rate_limiter=c.rate_limiter,
     )

@@ -12,6 +12,7 @@ repos:
         exclude: (tsconfig.*\.json|\.vscode/.*)$
       - id: check-added-large-files
         args: [--maxkb=1024]
+        exclude: ^apps/mobile/assets/models/movenet_singlepose_lightning_int8.tflite$
       - id: detect-private-key
       - id: end-of-file-fixer
         exclude: ^(packages/api-schema/openapi\.json|apps/mobile/src/services/api/schema\.ts)$
