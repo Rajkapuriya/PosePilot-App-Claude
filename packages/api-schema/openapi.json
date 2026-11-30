@@ -48,6 +48,278 @@
         "title": "AgeAttestationIn",
         "type": "object"
       },
+      "AnalysisStatus": {
+        "enum": [
+          "none",
+          "pending",
+          "ready",
+          "failed"
+        ],
+        "title": "AnalysisStatus",
+        "type": "string"
+      },
+      "CameraSetup": {
+        "additionalProperties": false,
+        "properties": {
+          "angle": {
+            "enum": [
+              "slightly_up",
+              "straight",
+              "slightly_down"
+            ],
+            "title": "Angle",
+            "type": "string"
+          },
+          "framing": {
+            "enum": [
+              "close_up",
+              "half_body",
+              "full_body",
+              "wide"
+            ],
+            "title": "Framing",
+            "type": "string"
+          },
+          "height": {
+            "enum": [
+              "low",
+              "waist",
+              "chest",
+              "eye",
+              "high"
+            ],
+            "title": "Height",
+            "type": "string"
+          },
+          "orientation": {
+            "enum": [
+              "portrait",
+              "landscape"
+            ],
+            "title": "Orientation",
+            "type": "string"
+          },
+          "subject_position": {
+            "enum": [
+              "left_third",
+              "center",
+              "right_third"
+            ],
+            "title": "Subject Position",
+            "type": "string"
+          },
+          "zoom": {
+            "enum": [
+              "0.5x",
+              "1x",
+              "2x"
+            ],
+            "title": "Zoom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orientation",
+          "height",
+          "angle",
+          "framing",
+          "zoom",
+          "subject_position"
+        ],
+        "title": "CameraSetup",
+        "type": "object"
+      },
+      "CaptureFeedbackIn": {
+        "additionalProperties": false,
+        "properties": {
+          "rating": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "success": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success"
+          }
+        },
+        "title": "CaptureFeedbackIn",
+        "type": "object"
+      },
+      "CaptureIn": {
+        "additionalProperties": false,
+        "properties": {
+          "capture_mode": {
+            "$ref": "#/components/schemas/CaptureMode",
+            "default": "upload"
+          },
+          "generated_pose_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generated Pose Id"
+          },
+          "media_id": {
+            "format": "uuid",
+            "title": "Media Id",
+            "type": "string"
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Id"
+          }
+        },
+        "required": [
+          "media_id"
+        ],
+        "title": "CaptureIn",
+        "type": "object"
+      },
+      "CaptureMode": {
+        "enum": [
+          "upload",
+          "manual",
+          "timer",
+          "auto"
+        ],
+        "title": "CaptureMode",
+        "type": "string"
+      },
+      "CaptureOut": {
+        "additionalProperties": false,
+        "properties": {
+          "capture_mode": {
+            "$ref": "#/components/schemas/CaptureMode"
+          },
+          "compare_is_mock": {
+            "default": false,
+            "title": "Compare Is Mock",
+            "type": "boolean"
+          },
+          "compare_preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignedImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "compare_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compare Title"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "generated_pose_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generated Pose Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "photo": {
+            "$ref": "#/components/schemas/SignedImage"
+          },
+          "success": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success"
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Id"
+          },
+          "user_rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Rating"
+          }
+        },
+        "required": [
+          "id",
+          "capture_mode",
+          "photo",
+          "generated_pose_id",
+          "template_id",
+          "compare_preview",
+          "compare_title",
+          "user_rating",
+          "success",
+          "created_at"
+        ],
+        "title": "CaptureOut",
+        "type": "object"
+      },
       "ConfirmUploadIn": {
         "additionalProperties": false,
         "properties": {
@@ -212,6 +484,54 @@
         "title": "ConsentUpdateIn",
         "type": "object"
       },
+      "CreditBalanceOut": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "credits_per_preview": {
+            "title": "Credits Per Preview",
+            "type": "integer"
+          },
+          "reserved": {
+            "title": "Reserved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "available",
+          "reserved",
+          "credits_per_preview"
+        ],
+        "title": "CreditBalanceOut",
+        "type": "object"
+      },
+      "CreditsSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "refunded": {
+            "title": "Refunded",
+            "type": "integer"
+          },
+          "reserved": {
+            "title": "Reserved",
+            "type": "integer"
+          },
+          "settled": {
+            "title": "Settled",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reserved",
+          "settled",
+          "refunded"
+        ],
+        "title": "CreditsSummary",
+        "type": "object"
+      },
       "DeleteAccountIn": {
         "additionalProperties": false,
         "properties": {
@@ -237,6 +557,129 @@
           "confirm"
         ],
         "title": "DeleteAccountIn",
+        "type": "object"
+      },
+      "DestinationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "media_id": {
+            "format": "uuid",
+            "title": "Media Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "media_id"
+        ],
+        "title": "DestinationIn",
+        "type": "object"
+      },
+      "DestinationOut": {
+        "additionalProperties": false,
+        "properties": {
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SceneAnalysisResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "analysis_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis Error"
+          },
+          "analysis_provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis Provider"
+          },
+          "analysis_status": {
+            "$ref": "#/components/schemas/AnalysisStatus"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "image": {
+            "$ref": "#/components/schemas/SignedImage"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "image",
+          "analysis_status",
+          "analysis_error",
+          "created_at"
+        ],
+        "title": "DestinationOut",
+        "type": "object"
+      },
+      "DestinationPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "DestinationPatch",
         "type": "object"
       },
       "DeviceInfo": {
@@ -274,6 +717,15 @@
         "title": "DeviceInfo",
         "type": "object"
       },
+      "Difficulty": {
+        "enum": [
+          "easy",
+          "medium",
+          "hard"
+        ],
+        "title": "Difficulty",
+        "type": "string"
+      },
       "EmailIn": {
         "additionalProperties": false,
         "properties": {
@@ -287,6 +739,263 @@
           "email"
         ],
         "title": "EmailIn",
+        "type": "object"
+      },
+      "GeneratedPoseOut": {
+        "additionalProperties": false,
+        "properties": {
+          "delivered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered At"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_ai_generated": {
+            "title": "Is Ai Generated",
+            "type": "boolean"
+          },
+          "is_favorite": {
+            "title": "Is Favorite",
+            "type": "boolean"
+          },
+          "is_mock": {
+            "title": "Is Mock",
+            "type": "boolean"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignedImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PoseStatus"
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "job_id",
+          "position",
+          "status",
+          "error_code",
+          "template_id",
+          "title",
+          "preview",
+          "is_ai_generated",
+          "is_mock",
+          "provider",
+          "is_favorite",
+          "delivered_at"
+        ],
+        "title": "GeneratedPoseOut",
+        "type": "object"
+      },
+      "GenerationJobOut": {
+        "additionalProperties": false,
+        "properties": {
+          "cancel_requested": {
+            "title": "Cancel Requested",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "credits": {
+            "$ref": "#/components/schemas/CreditsSummary"
+          },
+          "delivered_count": {
+            "title": "Delivered Count",
+            "type": "integer"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "failed_count": {
+            "title": "Failed Count",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_mock": {
+            "title": "Is Mock",
+            "type": "boolean"
+          },
+          "poses": {
+            "items": {
+              "$ref": "#/components/schemas/GeneratedPoseOut"
+            },
+            "title": "Poses",
+            "type": "array"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "requested_count": {
+            "title": "Requested Count",
+            "type": "integer"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/JobStage"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "stage",
+          "requested_count",
+          "delivered_count",
+          "failed_count",
+          "created_at",
+          "session_id",
+          "error_code",
+          "provider",
+          "is_mock",
+          "cancel_requested",
+          "credits",
+          "poses",
+          "updated_at"
+        ],
+        "title": "GenerationJobOut",
+        "type": "object"
+      },
+      "GenerationJobSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "delivered_count": {
+            "title": "Delivered Count",
+            "type": "integer"
+          },
+          "failed_count": {
+            "title": "Failed Count",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "requested_count": {
+            "title": "Requested Count",
+            "type": "integer"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/JobStage"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "stage",
+          "requested_count",
+          "delivered_count",
+          "failed_count",
+          "created_at"
+        ],
+        "title": "GenerationJobSummary",
         "type": "object"
       },
       "GuestIn": {
@@ -355,6 +1064,86 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "JobStage": {
+        "enum": [
+          "queued",
+          "validating",
+          "rendering",
+          "done"
+        ],
+        "title": "JobStage",
+        "type": "string"
+      },
+      "JobStatus": {
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "failed",
+          "cancelled"
+        ],
+        "title": "JobStatus",
+        "type": "string"
+      },
+      "LedgerEntryOut": {
+        "additionalProperties": false,
+        "properties": {
+          "available_after": {
+            "title": "Available After",
+            "type": "integer"
+          },
+          "available_delta": {
+            "title": "Available Delta",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "entry_type": {
+            "title": "Entry Type",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reserved_delta": {
+            "title": "Reserved Delta",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "entry_type",
+          "available_delta",
+          "reserved_delta",
+          "available_after",
+          "reason",
+          "job_id",
+          "created_at"
+        ],
+        "title": "LedgerEntryOut",
+        "type": "object"
+      },
       "LegalDocType": {
         "enum": [
           "terms",
@@ -418,6 +1207,51 @@
           "is_draft"
         ],
         "title": "LegalDocumentOut",
+        "type": "object"
+      },
+      "Lighting": {
+        "additionalProperties": false,
+        "properties": {
+          "direction": {
+            "enum": [
+              "front",
+              "side",
+              "back",
+              "top",
+              "unknown"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "quality": {
+            "enum": [
+              "soft",
+              "hard",
+              "mixed",
+              "low"
+            ],
+            "title": "Quality",
+            "type": "string"
+          },
+          "time_of_day": {
+            "enum": [
+              "day",
+              "golden_hour",
+              "blue_hour",
+              "night",
+              "indoor",
+              "unknown"
+            ],
+            "title": "Time Of Day",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quality",
+          "direction",
+          "time_of_day"
+        ],
+        "title": "Lighting",
         "type": "object"
       },
       "LoginIn": {
@@ -664,6 +1498,906 @@
         "title": "NotificationPrefs",
         "type": "object"
       },
+      "Orientation": {
+        "enum": [
+          "portrait",
+          "landscape",
+          "any"
+        ],
+        "title": "Orientation",
+        "type": "string"
+      },
+      "Page_CaptureOut_": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CaptureOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[CaptureOut]",
+        "type": "object"
+      },
+      "Page_DestinationOut_": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DestinationOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[DestinationOut]",
+        "type": "object"
+      },
+      "Page_GeneratedPoseOut_": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GeneratedPoseOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[GeneratedPoseOut]",
+        "type": "object"
+      },
+      "Page_LedgerEntryOut_": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerEntryOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[LedgerEntryOut]",
+        "type": "object"
+      },
+      "Page_PhotoshootOut_": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoshootOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[PhotoshootOut]",
+        "type": "object"
+      },
+      "PhotoshootIn": {
+        "additionalProperties": false,
+        "properties": {
+          "accessibility_tags": {
+            "items": {
+              "enum": [
+                "seated",
+                "wheelchair_friendly",
+                "low_mobility",
+                "no_arms_raised"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Accessibility Tags",
+            "type": "array"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PoseCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "destination_id": {
+            "format": "uuid",
+            "title": "Destination Id",
+            "type": "string"
+          },
+          "max_difficulty": {
+            "$ref": "#/components/schemas/Difficulty",
+            "default": "hard"
+          },
+          "orientation": {
+            "default": "portrait",
+            "enum": [
+              "portrait",
+              "landscape"
+            ],
+            "title": "Orientation",
+            "type": "string"
+          },
+          "outfit_note": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outfit Note"
+          },
+          "participants": {
+            "default": 1,
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Participants",
+            "type": "integer"
+          },
+          "posture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Posture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference_profile_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Reference Profile Ids",
+            "type": "array"
+          },
+          "requested_count": {
+            "default": 4,
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Requested Count",
+            "type": "integer"
+          },
+          "style": {
+            "default": "casual",
+            "enum": [
+              "casual",
+              "travel",
+              "editorial",
+              "candid",
+              "street",
+              "cinematic",
+              "calm",
+              "joyful",
+              "romantic",
+              "cosy",
+              "business"
+            ],
+            "title": "Style",
+            "type": "string"
+          }
+        },
+        "required": [
+          "destination_id",
+          "reference_profile_ids"
+        ],
+        "title": "PhotoshootIn",
+        "type": "object"
+      },
+      "PhotoshootOut": {
+        "additionalProperties": false,
+        "properties": {
+          "accessibility_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Accessibility Tags",
+            "type": "array"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PoseCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignedImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "credit_cost": {
+            "title": "Credit Cost",
+            "type": "integer"
+          },
+          "destination_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "latest_job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationJobSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max_difficulty": {
+            "$ref": "#/components/schemas/Difficulty"
+          },
+          "orientation": {
+            "$ref": "#/components/schemas/Orientation"
+          },
+          "outfit_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outfit Note"
+          },
+          "participants": {
+            "title": "Participants",
+            "type": "integer"
+          },
+          "posture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Posture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference_profile_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Reference Profile Ids",
+            "type": "array"
+          },
+          "requested_count": {
+            "title": "Requested Count",
+            "type": "integer"
+          },
+          "style": {
+            "title": "Style",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "destination_id",
+          "reference_profile_ids",
+          "participants",
+          "style",
+          "category",
+          "posture",
+          "max_difficulty",
+          "orientation",
+          "accessibility_tags",
+          "outfit_note",
+          "requested_count",
+          "credit_cost",
+          "created_at"
+        ],
+        "title": "PhotoshootOut",
+        "type": "object"
+      },
+      "PoseCategory": {
+        "enum": [
+          "portrait",
+          "travel",
+          "candid",
+          "landmark",
+          "couple",
+          "action",
+          "relaxed"
+        ],
+        "title": "PoseCategory",
+        "type": "string"
+      },
+      "PoseDetailOut": {
+        "additionalProperties": false,
+        "properties": {
+          "delivered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered At"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PoseInstructionsContent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_ai_generated": {
+            "title": "Is Ai Generated",
+            "type": "boolean"
+          },
+          "is_favorite": {
+            "title": "Is Favorite",
+            "type": "boolean"
+          },
+          "is_mock": {
+            "title": "Is Mock",
+            "type": "boolean"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignedImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PoseStatus"
+          },
+          "target_keypoints": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Keypoints"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PoseTemplateOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "job_id",
+          "position",
+          "status",
+          "error_code",
+          "template_id",
+          "title",
+          "preview",
+          "is_ai_generated",
+          "is_mock",
+          "provider",
+          "is_favorite",
+          "delivered_at",
+          "session_id",
+          "instructions",
+          "target_keypoints",
+          "template"
+        ],
+        "title": "PoseDetailOut",
+        "type": "object"
+      },
+      "PoseInstructionsContent": {
+        "additionalProperties": false,
+        "properties": {
+          "camera": {
+            "$ref": "#/components/schemas/CameraSetup"
+          },
+          "common_mistakes": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Common Mistakes",
+            "type": "array"
+          },
+          "estimated_setup_minutes": {
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Estimated Setup Minutes",
+            "type": "integer"
+          },
+          "lighting_tip": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lighting Tip"
+          },
+          "locale": {
+            "maxLength": 16,
+            "minLength": 2,
+            "title": "Locale",
+            "type": "string"
+          },
+          "photographer_steps": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Photographer Steps",
+            "type": "array"
+          },
+          "safety_notes": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Safety Notes",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "1",
+            "default": "1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "subject_steps": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Subject Steps",
+            "type": "array"
+          },
+          "summary": {
+            "maxLength": 280,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locale",
+          "title",
+          "summary",
+          "subject_steps",
+          "photographer_steps",
+          "camera",
+          "common_mistakes",
+          "safety_notes",
+          "estimated_setup_minutes"
+        ],
+        "title": "PoseInstructionsContent",
+        "type": "object"
+      },
+      "PoseStatus": {
+        "enum": [
+          "queued",
+          "rendering",
+          "delivered",
+          "failed",
+          "cancelled"
+        ],
+        "title": "PoseStatus",
+        "type": "string"
+      },
+      "PoseTemplateDetailOut": {
+        "additionalProperties": false,
+        "properties": {
+          "accessibility_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Accessibility Tags",
+            "type": "array"
+          },
+          "asset_licence": {
+            "title": "Asset Licence",
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/PoseCategory"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/Difficulty"
+          },
+          "environment_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Environment Tags",
+            "type": "array"
+          },
+          "guidance": {
+            "additionalProperties": true,
+            "title": "Guidance",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_favorite": {
+            "default": false,
+            "title": "Is Favorite",
+            "type": "boolean"
+          },
+          "orientation": {
+            "$ref": "#/components/schemas/Orientation"
+          },
+          "participants_max": {
+            "title": "Participants Max",
+            "type": "integer"
+          },
+          "participants_min": {
+            "title": "Participants Min",
+            "type": "integer"
+          },
+          "posture": {
+            "$ref": "#/components/schemas/Posture"
+          },
+          "setup_minutes": {
+            "title": "Setup Minutes",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "style_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Style Tags",
+            "type": "array"
+          },
+          "target_keypoints": {
+            "additionalProperties": true,
+            "title": "Target Keypoints",
+            "type": "object"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "description",
+          "category",
+          "posture",
+          "difficulty",
+          "orientation",
+          "participants_min",
+          "participants_max",
+          "environment_tags",
+          "style_tags",
+          "accessibility_tags",
+          "setup_minutes",
+          "target_keypoints",
+          "guidance",
+          "asset_licence"
+        ],
+        "title": "PoseTemplateDetailOut",
+        "type": "object"
+      },
+      "PoseTemplateOut": {
+        "additionalProperties": false,
+        "properties": {
+          "accessibility_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Accessibility Tags",
+            "type": "array"
+          },
+          "category": {
+            "$ref": "#/components/schemas/PoseCategory"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/Difficulty"
+          },
+          "environment_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Environment Tags",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_favorite": {
+            "default": false,
+            "title": "Is Favorite",
+            "type": "boolean"
+          },
+          "orientation": {
+            "$ref": "#/components/schemas/Orientation"
+          },
+          "participants_max": {
+            "title": "Participants Max",
+            "type": "integer"
+          },
+          "participants_min": {
+            "title": "Participants Min",
+            "type": "integer"
+          },
+          "posture": {
+            "$ref": "#/components/schemas/Posture"
+          },
+          "setup_minutes": {
+            "title": "Setup Minutes",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "style_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Style Tags",
+            "type": "array"
+          },
+          "target_keypoints": {
+            "additionalProperties": true,
+            "title": "Target Keypoints",
+            "type": "object"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "description",
+          "category",
+          "posture",
+          "difficulty",
+          "orientation",
+          "participants_min",
+          "participants_max",
+          "environment_tags",
+          "style_tags",
+          "accessibility_tags",
+          "setup_minutes",
+          "target_keypoints"
+        ],
+        "title": "PoseTemplateOut",
+        "type": "object"
+      },
+      "Posture": {
+        "enum": [
+          "standing",
+          "seated",
+          "leaning",
+          "walking"
+        ],
+        "title": "Posture",
+        "type": "string"
+      },
       "ProfileOut": {
         "additionalProperties": false,
         "properties": {
@@ -721,6 +2455,154 @@
         ],
         "title": "ProfileOut",
         "type": "object"
+      },
+      "ReferenceImageIn": {
+        "additionalProperties": false,
+        "properties": {
+          "media_id": {
+            "format": "uuid",
+            "title": "Media Id",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ReferenceImageRole",
+            "default": "other"
+          }
+        },
+        "required": [
+          "media_id"
+        ],
+        "title": "ReferenceImageIn",
+        "type": "object"
+      },
+      "ReferenceImageOut": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "image": {
+            "$ref": "#/components/schemas/SignedImage"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ReferenceImageRole"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "image"
+        ],
+        "title": "ReferenceImageOut",
+        "type": "object"
+      },
+      "ReferenceImageRole": {
+        "enum": [
+          "selfie",
+          "full_body",
+          "other"
+        ],
+        "title": "ReferenceImageRole",
+        "type": "string"
+      },
+      "ReferenceProfileIn": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_authorized": {
+            "title": "Confirm Authorized",
+            "type": "boolean"
+          },
+          "label": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/ReferenceRelationship",
+            "default": "self"
+          }
+        },
+        "required": [
+          "label",
+          "confirm_authorized"
+        ],
+        "title": "ReferenceProfileIn",
+        "type": "object"
+      },
+      "ReferenceProfileOut": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceImageOut"
+            },
+            "title": "Images",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_images": {
+            "title": "Max Images",
+            "type": "integer"
+          },
+          "ready_image_count": {
+            "title": "Ready Image Count",
+            "type": "integer"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/ReferenceRelationship"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "relationship",
+          "images",
+          "ready_image_count",
+          "max_images",
+          "created_at"
+        ],
+        "title": "ReferenceProfileOut",
+        "type": "object"
+      },
+      "ReferenceProfilePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "ReferenceProfilePatch",
+        "type": "object"
+      },
+      "ReferenceRelationship": {
+        "enum": [
+          "self",
+          "authorized_other"
+        ],
+        "title": "ReferenceRelationship",
+        "type": "string"
       },
       "RefreshIn": {
         "additionalProperties": false,
@@ -806,6 +2688,108 @@
         "title": "ResetPasswordIn",
         "type": "object"
       },
+      "SceneAnalysisResult": {
+        "additionalProperties": false,
+        "properties": {
+          "distractions": {
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Distractions",
+            "type": "array"
+          },
+          "environment": {
+            "enum": [
+              "beach",
+              "mountain",
+              "city_street",
+              "landmark",
+              "park_garden",
+              "indoor",
+              "restaurant_cafe",
+              "desert",
+              "forest",
+              "waterfront",
+              "snow",
+              "other"
+            ],
+            "title": "Environment",
+            "type": "string"
+          },
+          "hazards": {
+            "items": {
+              "enum": [
+                "water_edge",
+                "cliff_edge",
+                "traffic",
+                "crowd",
+                "uneven_ground",
+                "slippery",
+                "restricted_area",
+                "other"
+              ],
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Hazards",
+            "type": "array"
+          },
+          "lighting": {
+            "$ref": "#/components/schemas/Lighting"
+          },
+          "schema_version": {
+            "const": "1",
+            "default": "1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "subject_zones": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectZone"
+            },
+            "maxItems": 4,
+            "title": "Subject Zones",
+            "type": "array"
+          },
+          "suggested_orientation": {
+            "enum": [
+              "portrait",
+              "landscape"
+            ],
+            "title": "Suggested Orientation",
+            "type": "string"
+          },
+          "suggested_styles": {
+            "items": {
+              "maxLength": 32,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Suggested Styles",
+            "type": "array"
+          },
+          "summary": {
+            "maxLength": 280,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "environment",
+          "lighting",
+          "subject_zones",
+          "hazards",
+          "distractions",
+          "suggested_styles",
+          "suggested_orientation",
+          "summary"
+        ],
+        "title": "SceneAnalysisResult",
+        "type": "object"
+      },
       "SessionOut": {
         "additionalProperties": false,
         "properties": {
@@ -862,6 +2846,87 @@
         "title": "SessionOut",
         "type": "object"
       },
+      "SignedImage": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_in": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires In"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "media_id": {
+            "format": "uuid",
+            "title": "Media Id",
+            "type": "string"
+          },
+          "quality_hints": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Quality Hints",
+            "type": "array"
+          },
+          "rejection_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Code"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MediaStatus"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          }
+        },
+        "required": [
+          "media_id",
+          "status"
+        ],
+        "title": "SignedImage",
+        "type": "object"
+      },
       "SocialIn": {
         "additionalProperties": false,
         "properties": {
@@ -907,6 +2972,62 @@
           "id_token"
         ],
         "title": "SocialIn",
+        "type": "object"
+      },
+      "StyleOut": {
+        "additionalProperties": false,
+        "properties": {
+          "i18n_key": {
+            "title": "I18N Key",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "i18n_key"
+        ],
+        "title": "StyleOut",
+        "type": "object"
+      },
+      "SubjectZone": {
+        "additionalProperties": false,
+        "properties": {
+          "bbox": {
+            "items": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bbox",
+            "type": "array"
+          },
+          "label": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "suitability": {
+            "enum": [
+              "good",
+              "ok"
+            ],
+            "title": "Suitability",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "bbox",
+          "suitability"
+        ],
+        "title": "SubjectZone",
         "type": "object"
       },
       "TokenIn": {
@@ -1797,6 +3918,353 @@
         ]
       }
     },
+    "/api/v1/billing/credits": {
+      "get": {
+        "operationId": "credits_api_v1_billing_credits_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditBalanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Credits",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/billing/transactions": {
+      "get": {
+        "operationId": "transactions_api_v1_billing_transactions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_LedgerEntryOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Transactions",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/captures": {
+      "get": {
+        "operationId": "list_captures_api_v1_captures_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_CaptureOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Captures",
+        "tags": [
+          "captures"
+        ]
+      },
+      "post": {
+        "operationId": "create_capture_api_v1_captures_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaptureIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptureOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Capture",
+        "tags": [
+          "captures"
+        ]
+      }
+    },
+    "/api/v1/captures/{capture_id}": {
+      "delete": {
+        "operationId": "delete_capture_api_v1_captures__capture_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capture_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Capture Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Capture",
+        "tags": [
+          "captures"
+        ]
+      },
+      "get": {
+        "operationId": "get_capture_api_v1_captures__capture_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capture_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Capture Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptureOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Capture",
+        "tags": [
+          "captures"
+        ]
+      }
+    },
+    "/api/v1/captures/{capture_id}/feedback": {
+      "post": {
+        "operationId": "capture_feedback_api_v1_captures__capture_id__feedback_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capture_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Capture Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaptureFeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptureOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Capture Feedback",
+        "tags": [
+          "captures"
+        ]
+      }
+    },
     "/api/v1/config/app": {
       "get": {
         "operationId": "app_config_api_v1_config_app_get",
@@ -1817,6 +4285,403 @@
         "summary": "App Config",
         "tags": [
           "public"
+        ]
+      }
+    },
+    "/api/v1/destinations": {
+      "get": {
+        "operationId": "list_destinations_api_v1_destinations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_DestinationOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Destinations",
+        "tags": [
+          "destinations"
+        ]
+      },
+      "post": {
+        "operationId": "create_destination_api_v1_destinations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DestinationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Destination",
+        "tags": [
+          "destinations"
+        ]
+      }
+    },
+    "/api/v1/destinations/{destination_id}": {
+      "delete": {
+        "operationId": "delete_destination_api_v1_destinations__destination_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Destination",
+        "tags": [
+          "destinations"
+        ]
+      },
+      "get": {
+        "operationId": "get_destination_api_v1_destinations__destination_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Destination",
+        "tags": [
+          "destinations"
+        ]
+      },
+      "patch": {
+        "operationId": "rename_destination_api_v1_destinations__destination_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DestinationPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rename Destination",
+        "tags": [
+          "destinations"
+        ]
+      }
+    },
+    "/api/v1/destinations/{destination_id}/analyze": {
+      "post": {
+        "operationId": "analyze_destination_api_v1_destinations__destination_id__analyze_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Analyze Destination",
+        "tags": [
+          "destinations"
+        ]
+      }
+    },
+    "/api/v1/generation-jobs/{job_id}": {
+      "get": {
+        "operationId": "get_job_api_v1_generation_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Job",
+        "tags": [
+          "photoshoots"
+        ]
+      }
+    },
+    "/api/v1/generation-jobs/{job_id}/cancel": {
+      "post": {
+        "operationId": "cancel_job_api_v1_generation_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Job",
+        "tags": [
+          "photoshoots"
         ]
       }
     },
@@ -2098,6 +4963,1230 @@
         "summary": "Get Media",
         "tags": [
           "media"
+        ]
+      }
+    },
+    "/api/v1/photoshoots": {
+      "get": {
+        "operationId": "list_photoshoots_api_v1_photoshoots_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PhotoshootOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Photoshoots",
+        "tags": [
+          "photoshoots"
+        ]
+      },
+      "post": {
+        "operationId": "create_photoshoot_api_v1_photoshoots_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoshootIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoshootOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Photoshoot",
+        "tags": [
+          "photoshoots"
+        ]
+      }
+    },
+    "/api/v1/photoshoots/{session_id}": {
+      "delete": {
+        "operationId": "delete_photoshoot_api_v1_photoshoots__session_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Photoshoot",
+        "tags": [
+          "photoshoots"
+        ]
+      },
+      "get": {
+        "operationId": "get_photoshoot_api_v1_photoshoots__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoshootOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Photoshoot",
+        "tags": [
+          "photoshoots"
+        ]
+      }
+    },
+    "/api/v1/photoshoots/{session_id}/generate": {
+      "post": {
+        "description": "Reserves credits and queues preview generation. Repeat-safe via Idempotency-Key.",
+        "operationId": "generate_api_v1_photoshoots__session_id__generate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Generate",
+        "tags": [
+          "photoshoots"
+        ]
+      }
+    },
+    "/api/v1/pose-templates": {
+      "get": {
+        "operationId": "list_templates_api_v1_pose_templates_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PoseCategory"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "posture",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Posture"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Posture"
+            }
+          },
+          {
+            "in": "query",
+            "name": "participants",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Participants"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_difficulty",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Difficulty"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Difficulty"
+            }
+          },
+          {
+            "in": "query",
+            "name": "orientation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Orientation"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Orientation"
+            }
+          },
+          {
+            "in": "query",
+            "name": "environment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Environment"
+            }
+          },
+          {
+            "in": "query",
+            "name": "style",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Style"
+            }
+          },
+          {
+            "in": "query",
+            "name": "accessibility",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "seated",
+                      "wheelchair_friendly",
+                      "low_mobility",
+                      "no_arms_raised"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Accessibility"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "favorites",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Favorites",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PoseTemplateOut"
+                  },
+                  "title": "Response List Templates Api V1 Pose Templates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Templates",
+        "tags": [
+          "pose library"
+        ]
+      }
+    },
+    "/api/v1/pose-templates/{template_id}": {
+      "get": {
+        "operationId": "get_template_api_v1_pose_templates__template_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoseTemplateDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Template",
+        "tags": [
+          "pose library"
+        ]
+      }
+    },
+    "/api/v1/pose-templates/{template_id}/favorite": {
+      "delete": {
+        "operationId": "unfavorite_template_api_v1_pose_templates__template_id__favorite_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unfavorite Template",
+        "tags": [
+          "pose library"
+        ]
+      },
+      "post": {
+        "operationId": "favorite_template_api_v1_pose_templates__template_id__favorite_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Favorite Template",
+        "tags": [
+          "pose library"
+        ]
+      }
+    },
+    "/api/v1/poses": {
+      "get": {
+        "operationId": "gallery_api_v1_poses_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "favorites",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Favorites",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_GeneratedPoseOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gallery",
+        "tags": [
+          "photoshoots"
+        ]
+      }
+    },
+    "/api/v1/poses/{pose_id}": {
+      "get": {
+        "operationId": "get_pose_api_v1_poses__pose_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pose_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pose Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoseDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Pose",
+        "tags": [
+          "photoshoots"
+        ]
+      }
+    },
+    "/api/v1/poses/{pose_id}/favorite": {
+      "delete": {
+        "operationId": "unfavorite_pose_api_v1_poses__pose_id__favorite_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pose_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pose Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unfavorite Pose",
+        "tags": [
+          "photoshoots"
+        ]
+      },
+      "post": {
+        "operationId": "favorite_pose_api_v1_poses__pose_id__favorite_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pose_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pose Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Favorite Pose",
+        "tags": [
+          "photoshoots"
+        ]
+      }
+    },
+    "/api/v1/poses/{pose_id}/regenerate": {
+      "post": {
+        "operationId": "regenerate_pose_api_v1_poses__pose_id__regenerate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pose_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pose Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Regenerate Pose",
+        "tags": [
+          "photoshoots"
+        ]
+      }
+    },
+    "/api/v1/reference-profiles": {
+      "get": {
+        "operationId": "list_profiles_api_v1_reference_profiles_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReferenceProfileOut"
+                  },
+                  "title": "Response List Profiles Api V1 Reference Profiles Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Profiles",
+        "tags": [
+          "references"
+        ]
+      },
+      "post": {
+        "operationId": "create_profile_api_v1_reference_profiles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferenceProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Profile",
+        "tags": [
+          "references"
+        ]
+      }
+    },
+    "/api/v1/reference-profiles/{profile_id}": {
+      "delete": {
+        "operationId": "delete_profile_api_v1_reference_profiles__profile_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Profile Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Profile",
+        "tags": [
+          "references"
+        ]
+      },
+      "get": {
+        "operationId": "get_profile_api_v1_reference_profiles__profile_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Profile Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Profile",
+        "tags": [
+          "references"
+        ]
+      },
+      "patch": {
+        "operationId": "rename_profile_api_v1_reference_profiles__profile_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Profile Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferenceProfilePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rename Profile",
+        "tags": [
+          "references"
+        ]
+      }
+    },
+    "/api/v1/reference-profiles/{profile_id}/images": {
+      "post": {
+        "operationId": "add_image_api_v1_reference_profiles__profile_id__images_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Profile Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferenceImageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Image",
+        "tags": [
+          "references"
+        ]
+      }
+    },
+    "/api/v1/reference-profiles/{profile_id}/images/{image_id}": {
+      "delete": {
+        "operationId": "remove_image_api_v1_reference_profiles__profile_id__images__image_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Profile Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "image_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Image Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Image",
+        "tags": [
+          "references"
+        ]
+      }
+    },
+    "/api/v1/styles": {
+      "get": {
+        "operationId": "list_styles_api_v1_styles_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StyleOut"
+                  },
+                  "title": "Response List Styles Api V1 Styles Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Styles",
+        "tags": [
+          "pose library"
         ]
       }
     },

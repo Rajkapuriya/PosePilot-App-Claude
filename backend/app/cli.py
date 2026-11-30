@@ -1,4 +1,4 @@
-"""Operational commands. Usage: ``uv run python -m app.cli seed-legal``."""
+"""Operational commands. Usage: ``uv run python -m app.cli seed-legal|seed-poses``."""
 
 import argparse
 import asyncio
@@ -74,13 +74,18 @@ async def _main(cmd: str, base_url: str) -> None:
             if cmd == "seed-legal":
                 n = await seed_legal_drafts(db, base_url)
                 print(f"Seeded {n} draft legal document(s)")  # noqa: T201
+            elif cmd == "seed-poses":
+                from app.services.pose_library import seed_pose_templates
+
+                n = await seed_pose_templates(db)
+                print(f"Upserted {n} original pose template(s)")  # noqa: T201
     finally:
         await engine.dispose()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["seed-legal", "export-openapi"])
+    parser.add_argument("command", choices=["seed-legal", "seed-poses", "export-openapi"])
     parser.add_argument("--base-url", default="https://legal.example.invalid")
     parser.add_argument("--out", default="openapi.json")
     args = parser.parse_args()

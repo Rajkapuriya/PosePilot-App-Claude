@@ -11,6 +11,7 @@ from app.core.container import Container, build_container
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware, SecurityHeadersMiddleware
+from app.core.telemetry import instrument_fastapi
 
 
 def create_app(settings: Settings | None = None, container: Container | None = None) -> FastAPI:
@@ -48,4 +49,5 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     app.add_middleware(RequestContextMiddleware)
     app.include_router(api_router, prefix=settings.api_prefix)
     app.include_router(health_router)
+    instrument_fastapi(app, settings)
     return app

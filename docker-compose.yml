@@ -18,6 +18,11 @@ x-backend-env: &backend-env
   PP_SMTP_PORT: "1025"
   PP_JWT_SECRET: ${PP_JWT_SECRET:-local-dev-only-jwt-secret-change-me-0000}
   PP_PSEUDONYMIZATION_KEY: ${PP_PSEUDONYMIZATION_KEY:-local-dev-only-pseudo-key-change-me}
+  # Mock AI only (stamped "MOCK PREVIEW - NOT AI"); real providers need approved API keys.
+  PP_AI_PROVIDER: mock
+  # Local convenience: set to "false" to get free credits without verifying email first.
+  PP_FREE_CREDITS_REQUIRE_VERIFIED_EMAIL: ${PP_FREE_CREDITS_REQUIRE_VERIFIED_EMAIL:-true}
+  PP_FEATURE_FLAGS: '{"generation.enabled": true, "references.authorized_others": false, "guest_mode": true}'
 
 services:
   postgres:
@@ -67,7 +72,7 @@ services:
   migrate:
     build: ./backend
     environment: *backend-env
-    command: ["sh", "-c", "alembic upgrade head && python -m app.cli seed-legal"]
+    command: ["sh", "-c", "alembic upgrade head && python -m app.cli seed-legal && python -m app.cli seed-poses"]
     depends_on:
       postgres: { condition: service_healthy }
 
@@ -85,6 +90,13 @@ services:
     command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "default,media,ai,notify,maintenance", "--loglevel=INFO", "--concurrency=2"]
     depends_on:
       migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  beat:
+    build: ./backend
+    environment: *backend-env
+    command: ["celery", "-A", "app.workers.celery_app", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    depends_on:
       redis: { condition: service_healthy }
 
 volumes:

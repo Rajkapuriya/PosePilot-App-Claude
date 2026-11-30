@@ -24,16 +24,29 @@ Tests start an embedded PostgreSQL in your temp folder and leave it running betw
 
 ### Running the API locally
 
-With Docker: `docker compose up --build` runs migrations, seeds **draft** legal documents and starts the API (`:8000`), worker, MinIO (`:9001` console), and Mailpit (`:8025` — verification and reset emails appear here).
+With Docker: `docker compose up --build` runs migrations, seeds **draft** legal documents and the original pose library, and starts the API (`:8000`), worker, beat scheduler, MinIO (`:9001` console), and Mailpit (`:8025` — verification and reset emails appear here). AI runs on the **mock provider** (images stamped "MOCK PREVIEW - NOT AI"); real providers need approved keys.
+
+Testing on a phone: see [device-testing.md](device-testing.md).
 
 Without Docker you need Postgres 16 + Redis 7 reachable from `backend/.env`, then:
 
 ```bash
 uv run alembic upgrade head
 uv run python -m app.cli seed-legal
+uv run python -m app.cli seed-poses          # idempotent upsert of the 42 original templates
 uv run uvicorn app.main:create_app --factory --reload
-uv run celery -A app.workers.celery_app worker -Q default,media -l INFO
+uv run celery -A app.workers.celery_app worker -Q default,media,ai,maintenance -l INFO
+uv run celery -A app.workers.celery_app beat -l INFO   # stuck-job recovery + credit reconciliation
 ```
+
+### Generation pipeline knobs
+- `PP_FEATURE_FLAGS` → `generation.enabled` is the **kill switch** (503 `GENERATION_DISABLED` when off).
+- `PP_AI_DAILY_BUDGET_MICROS_USD` hard-caps daily AI spend across all users.
+- `PP_FREE_SIGNUP_CREDITS` / `PP_FREE_CREDITS_REQUIRE_VERIFIED_EMAIL` control the one-time free grant.
+- Fault injection for tests: `app.providers.ai.mock.MockFaults` (transient, permanent, policy, quality rejects).
+
+### Observability
+Structured JSON logs always carry `request_id`; when tracing is on they also carry `trace_id`/`span_id`. Tracing is opt-in: set `PP_OTEL_ENABLED=true` and `PP_OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318/v1/traces`. FastAPI, SQLAlchemy and Celery are instrumented; no headers, bodies or SQL parameter values are recorded.
 
 ### Migrations
 
@@ -62,6 +75,14 @@ npx eas-cli@latest build --profile development  # cloud dev build (needed for iO
 
 ### Deep links
 `posepilot://verify-email?token=…` and `posepilot://reset-password?token=…` (scheme configurable via `APP_SCHEME`). Universal/App Links on a real domain are a Phase 6 task.
+
+## Pre-commit hooks
+
+```bash
+uvx pre-commit install            # installs pre-commit and pre-push hooks
+uvx pre-commit run --all-files    # run everything once
+```
+Commit: YAML/JSON checks, private-key detection, whitespace, backend ruff, mobile eslint. Push: backend mypy and mobile tsc. Full secret scanning (gitleaks) runs in CI; locally it is opt-in because its hook compiles a Go toolchain.
 
 ## Git workflow
 

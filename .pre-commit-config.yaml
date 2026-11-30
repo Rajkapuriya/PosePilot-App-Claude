@@ -1,0 +1,52 @@
+# Local quality gates. Install once:  uvx pre-commit install --hook-type pre-commit --hook-type pre-push
+# Run everything manually:            uvx pre-commit run --all-files
+# CI runs the same checks (and more) in .github/workflows — hooks are a fast local safety net.
+default_install_hook_types: [pre-commit, pre-push]
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-json
+        exclude: (tsconfig.*\.json|\.vscode/.*)$
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: ^(packages/api-schema/openapi\.json|apps/mobile/src/services/api/schema\.ts)$
+      - id: trailing-whitespace
+        exclude: ^(packages/api-schema/openapi\.json|apps/mobile/src/services/api/schema\.ts)$
+
+  # Full secret scanning (gitleaks) runs in CI (.github/workflows/security.yml). Its pre-commit
+  # hook compiles a Go toolchain (~1 GB), so it is opt-in locally: install gitleaks and run
+  # `gitleaks git --staged` or add the `gitleaks-system` hook from github.com/gitleaks/gitleaks.
+
+  - repo: local
+    hooks:
+      - id: backend-ruff
+        name: backend ruff (lint + format check)
+        entry: bash -c 'cd backend && uv run ruff check . && uv run ruff format --check .'
+        language: system
+        files: ^backend/.*\.py$
+        pass_filenames: false
+      - id: backend-mypy
+        name: backend mypy --strict
+        entry: bash -c 'cd backend && uv run mypy app tests'
+        language: system
+        files: ^backend/.*\.py$
+        pass_filenames: false
+        stages: [pre-push]
+      - id: mobile-lint
+        name: mobile eslint
+        entry: npm --workspace @posepilot/mobile run lint
+        language: system
+        files: ^apps/mobile/.*\.(ts|tsx)$
+        pass_filenames: false
+      - id: mobile-typecheck
+        name: mobile tsc
+        entry: npm --workspace @posepilot/mobile run typecheck
+        language: system
+        files: ^(apps/mobile|packages)/.*\.(ts|tsx)$
+        pass_filenames: false
+        stages: [pre-push]

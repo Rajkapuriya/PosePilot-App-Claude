@@ -85,6 +85,14 @@ function RootNavigator() {
             <Stack.Screen name="settings/sessions" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="settings/privacy" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="settings/delete-account" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="studio/new" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="references/index" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="references/[id]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="destinations/[id]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="jobs/[id]" options={{ headerShown: true, title: '', gestureEnabled: true }} />
+            <Stack.Screen name="poses/[id]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="templates/[id]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="captures/[id]" options={{ headerShown: true, title: '' }} />
           </Stack.Protected>
 
           {/* Deep-link targets reachable in any auth state. */}

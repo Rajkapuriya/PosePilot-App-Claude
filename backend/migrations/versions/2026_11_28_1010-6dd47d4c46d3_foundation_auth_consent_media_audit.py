@@ -1,7 +1,7 @@
 """foundation auth consent media audit
 
 Revision ID: 6dd47d4c46d3
-Revises: 
+Revises:
 Create Date: 2026-11-28 10:10:45.767987
 
 """

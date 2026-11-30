@@ -86,6 +86,26 @@ class Settings(BaseSettings):
     rl_login_per_account_per_15min: int = 10
     rl_email_send_per_account_per_hour: int = 5
     rl_uploads_per_user_per_hour: int = 60
+    rl_generations_per_user_per_hour: int = 10
+    rl_scene_analysis_per_user_per_hour: int = 30
+
+    # Credits (1 credit = 1 preview). Free grant needs a verified email to limit farming.
+    credits_per_preview: int = 1
+    free_signup_credits: int = 4
+    free_credits_require_verified_email: bool = True
+
+    # Generation pipeline
+    generation_max_previews: int = 6
+    generation_max_attempts_per_pose: int = 2
+    generation_stale_after_seconds: int = 900
+    generation_max_run_attempts: int = 3
+    # Hard daily spend cap across all AI calls (USD micros); jobs are refused once reached.
+    ai_daily_budget_micros_usd: int = 20_000_000
+
+    # Observability (OpenTelemetry). Off unless an OTLP endpoint is configured.
+    otel_enabled: bool = False
+    otel_service_name: str = "posepilot-api"
+    otel_exporter_otlp_endpoint: str | None = None
 
     @model_validator(mode="after")
     def _production_guards(self) -> "Settings":
