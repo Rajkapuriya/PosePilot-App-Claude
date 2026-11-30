@@ -160,7 +160,8 @@
     "GENERATION_DISABLED": "Preview creation is temporarily unavailable. Please try again later.",
     "GENERATION_IN_PROGRESS": "A generation is already running. Please wait for it to finish.",
     "AI_BUDGET_EXHAUSTED": "Preview creation is paused for today. Please try again tomorrow.",
-    "IDEMPOTENCY_CONFLICT": "Something went wrong. Please try again."
+    "IDEMPOTENCY_CONFLICT": "Something went wrong. Please try again.",
+    "UPLOAD_FAILED": "The photo couldn't be uploaded. Check your connection and try again."
   },
   "offline": {
     "banner": "You're offline. Some features are unavailable."

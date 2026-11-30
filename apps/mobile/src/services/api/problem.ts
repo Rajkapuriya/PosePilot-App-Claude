@@ -39,5 +39,8 @@ export function problemFromError(error: unknown): Problem {
     const status = error.status as number | string;
     return toProblem(status, error.data);
   }
+  if (isRecord(error) && typeof error.problemCode === 'string') {
+    return { status: 0, code: error.problemCode, title: 'Upload failed' };
+  }
   return { status: 0, code: 'UNKNOWN', title: 'Unexpected error' };
 }

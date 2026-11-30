@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system';
 import * as ImageManipulator from 'expo-image-manipulator';
 
 import { baseApi } from '@/services/api/baseApi';
@@ -40,8 +41,8 @@ export async function prepareImage(uri: string): Promise<PreparedImage> {
     rendered = await ImageManipulator.ImageManipulator.manipulate(rendered).resize(target).renderAsync();
   }
   const saved = await rendered.saveAsync({ compress: 0.88, format: ImageManipulator.SaveFormat.JPEG });
-  const size = (await fetch(saved.uri).then((r) => r.blob())).size;
-  return { uri: saved.uri, contentType: 'image/jpeg', byteSize: size };
+  const file = new File(saved.uri);
+  return { uri: saved.uri, contentType: 'image/jpeg', byteSize: file.size, part: file };
 }
 
 export function uploadWithStore(dispatch: AppDispatch, kind: UploadUrlRequest['kind'], image: PreparedImage) {

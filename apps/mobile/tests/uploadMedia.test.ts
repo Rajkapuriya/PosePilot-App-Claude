@@ -38,7 +38,12 @@ function deps(statuses: MediaInfo['status'][], storageOk = true) {
   return { d, forms };
 }
 
-const image = { uri: 'file:///tmp/a.jpg', contentType: 'image/jpeg' as const, byteSize: 900 };
+const image = {
+  uri: 'file:///tmp/a.jpg',
+  contentType: 'image/jpeg' as const,
+  byteSize: 900,
+  part: new Blob(['x'], { type: 'image/jpeg' }),
+};
 
 describe('uploadMedia', () => {
   it('uploads, confirms and polls until ready', async () => {
