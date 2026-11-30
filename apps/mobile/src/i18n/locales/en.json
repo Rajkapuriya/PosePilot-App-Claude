@@ -108,10 +108,6 @@
     "shootStatus": "{{status}} · {{delivered}} of {{total}} previews",
     "notGenerated": "Not generated yet"
   },
-  "placeholders": {
-    "cameraTitle": "Guided camera",
-    "cameraBody": "Live pose guidance will be available here. Camera access is only requested when you open it."
-  },
   "profile": {
     "title": "Profile",
     "guest": "Guest account",
@@ -228,7 +224,9 @@
     },
     "count": "Number of previews",
     "costLine": "Uses {{cost}} credits · You have {{available}}",
-    "generate": "Create {{count}} previews"
+    "generate": "Create {{count}} previews",
+    "freeAiNotice": "Test build: scene analysis can use Google's free Gemini service. Your place photo is sent there only if you turn on research consent. Google may use it to improve its products and human reviewers may see it, so don't use photos showing people or private places. Without that consent, a basic on-server analysis is used. Photos of you are never sent.",
+    "freeAiChange": "Change privacy choices"
   },
   "job": {
     "title": "Creating your previews",
@@ -290,7 +288,7 @@
     "mistakes": "Avoid",
     "setupTime": "About {{minutes}} min to set up",
     "compareTitle": "Took the photo?",
-    "compareBody": "Add your real photo to compare it with this pose. Live camera guidance arrives in a later update.",
+    "compareBody": "Add your real photo to compare it with this pose.",
     "regenerate": "Regenerate this pose (1 credit)"
   },
   "capture": {
@@ -436,6 +434,69 @@
       "photosBody": "Add a real photo from a pose to compare it with the preview.",
       "placesTitle": "No places yet",
       "placesBody": "Destinations you add appear here."
+    }
+  },
+  "camera": {
+    "startGuided": "Start guided camera",
+    "chooseTitle": "Guided camera",
+    "chooseBody": "Pick a pose. Guidance runs on your phone, works offline and uses no credits.",
+    "twoPeople": "Live guidance works for one person. Follow the steps below.",
+    "twoPeopleShort": "Two people: steps only, no live matching",
+    "unsupported": "Live guidance isn't supported on this device. Follow the steps below.",
+    "loading": "Starting live guidance…",
+    "noCamera": "The camera isn't available right now. Close other camera apps and try again.",
+    "unknownPoseTitle": "Pose not available",
+    "unknownPoseBody": "This pose isn't in the app's guided pack. Update the app or choose another pose.",
+    "permissionTitle": "Use your camera for live guidance",
+    "permissionBody": "The camera finds your body position to compare it with the pose.",
+    "privacy": "Video is analysed on this phone and discarded at once. It is never recorded or uploaded. Only photos you choose to keep are uploaded.",
+    "allow": "Allow camera",
+    "shutter": "Take photo",
+    "flip": "Flip",
+    "torch": "Light",
+    "voice": "Voice",
+    "haptics": "Vibrate",
+    "grid": "Grid",
+    "auto": "Auto",
+    "autoSoon": "Taking the photo automatically, hold still…",
+    "timerOff": "Timer off",
+    "timerOn": "Timer {{seconds}}s",
+    "levelPhone": "Level the phone",
+    "mode": {
+      "solo": "Handheld",
+      "tripod": "Tripod"
+    },
+    "reviewTitle": "Keep this photo?",
+    "matchLine": "Pose match when taken: {{score}}%",
+    "keep": "Keep and compare",
+    "keepNote": "Keeping uploads the photo privately to your account. Nothing is saved unless you choose it.",
+    "saveToPhone": "Save to phone",
+    "savedToPhone": "Saved to your photo library.",
+    "saveDenied": "Permission to save photos is off. You can allow it in Settings.",
+    "retake": "Retake",
+    "light": {
+      "tooDark": "It's dark here. Look for more light.",
+      "tooBright": "Very bright. Try some shade.",
+      "backlit": "The light is behind you. Turn slightly toward it."
+    },
+    "msg": {
+      "noPerson": "Step into the frame",
+      "stepBack": "Step back a little",
+      "comeCloser": "Come a little closer",
+      "moveLeft": "Move a little to your left",
+      "moveRight": "Move a little to your right",
+      "leanLeft": "Lean slightly to your left",
+      "leanRight": "Lean slightly to your right",
+      "raiseLeftArm": "Raise your left arm a little",
+      "lowerLeftArm": "Lower your left arm a little",
+      "raiseRightArm": "Raise your right arm a little",
+      "lowerRightArm": "Lower your right arm a little",
+      "adjustLeftForearm": "Adjust your left hand to match the outline",
+      "adjustRightForearm": "Adjust your right hand to match the outline",
+      "adjustLeftLeg": "Adjust your left leg to match the outline",
+      "adjustRightLeg": "Adjust your right leg to match the outline",
+      "holdStill": "Almost there, hold still",
+      "perfect": "Great, hold it!"
     }
   }
 }

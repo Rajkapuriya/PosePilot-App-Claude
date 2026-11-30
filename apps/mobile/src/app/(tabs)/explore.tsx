@@ -54,7 +54,11 @@ export default function ExploreScreen() {
             onPress={() => router.push({ pathname: '/templates/[id]', params: { id: item.id } })}
           >
             <View style={{ flexDirection: 'row', gap: spacing.md }}>
-              <PoseFigure keypoints={item.target_keypoints} width={72} height={96} />
+              <PoseFigure
+                keypoints={item.target_keypoints}
+                width={72}
+                height={item.orientation === 'landscape' ? 54 : 96}
+              />
               <View style={{ flex: 1, gap: spacing.xxs }}>
                 <AppText variant="label">{item.is_favorite ? `★ ${item.title}` : item.title}</AppText>
                 <AppText variant="caption" tone="secondary" numberOfLines={2}>

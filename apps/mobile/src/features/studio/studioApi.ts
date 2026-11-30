@@ -49,6 +49,11 @@ const id = encodeURIComponent;
 
 export const studioApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
+    // ---- platform config (what the server's AI setup means for privacy notices)
+    appConfig: build.query<{ ai_provider_is_mock: boolean; scene_ai_trains_on_inputs: boolean }, void>({
+      query: () => '/config/app',
+    }),
+
     // ---- credits
     credits: build.query<CreditBalance, void>({
       query: () => '/billing/credits',
@@ -210,6 +215,7 @@ export const studioApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useAppConfigQuery,
   useCreditsQuery,
   useReferenceProfilesQuery,
   useCreateReferenceProfileMutation,

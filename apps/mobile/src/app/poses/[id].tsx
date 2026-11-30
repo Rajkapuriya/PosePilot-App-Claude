@@ -66,6 +66,15 @@ export default function PoseScreen() {
       />
       {p.instructions ? <InstructionsView instructions={p.instructions} /> : null}
 
+      {p.template ? (
+        <Button
+          label={t('camera.startGuided')}
+          onPress={() =>
+            router.push({ pathname: '/guided/[slug]', params: { slug: p.template?.slug ?? '', poseId: p.id } })
+          }
+        />
+      ) : null}
+
       <Card>
         <AppText variant="headline">{t('pose.compareTitle')}</AppText>
         <AppText tone="secondary">{t('pose.compareBody')}</AppText>

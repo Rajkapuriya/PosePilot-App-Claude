@@ -20,9 +20,10 @@ import {
   Screen,
 } from '@/components';
 import { useMeQuery } from '@/features/auth/authApi';
-import { newIdempotencyKey } from '@/features/studio/idempotency';
+import { nextAttempt, type PhotoshootAttempt } from '@/features/studio/idempotency';
 import {
   studioApi,
+  useAppConfigQuery,
   useAnalyzeDestinationMutation,
   useCreateDestinationMutation,
   useCreatePhotoshootMutation,
@@ -69,6 +70,7 @@ export default function NewPhotoshootScreen() {
   const styles = useStylesQuery();
   const credits = useCreditsQuery();
   const me = useMeQuery();
+  const config = useAppConfigQuery();
 
   const [profileIds, setProfileIds] = useState<string[]>([]);
   const [destinationId, setDestinationId] = useState<string | null>(null);
@@ -92,7 +94,7 @@ export default function NewPhotoshootScreen() {
   const [createShoot, createState] = useCreatePhotoshootMutation();
   const [generate, generateState] = useGenerateMutation();
   // One idempotency key per Generate intent: retries after a network error reuse it.
-  const attempt = useRef<{ sessionId?: string; key: string } | null>(null);
+  const attempt = useRef<PhotoshootAttempt | null>(null);
 
   const readyProfiles = (profiles.data ?? []).filter((p) => p.ready_image_count > 0);
   const analysis = destination.data?.analysis_status;
@@ -106,23 +108,23 @@ export default function NewPhotoshootScreen() {
 
   const onGenerate = async () => {
     if (!destinationId) return;
-    attempt.current ??= { key: newIdempotencyKey() };
+    const body: PhotoshootIn = {
+      destination_id: destinationId,
+      reference_profile_ids: profileIds,
+      participants: profileIds.length,
+      style,
+      posture: posture === 'any' ? null : posture,
+      max_difficulty: difficulty,
+      orientation,
+      accessibility_tags: access,
+      requested_count: count,
+    };
+    // Same options → same attempt (safe retry). Changed options → a new session and key.
+    const current = nextAttempt(attempt.current, body);
+    attempt.current = current;
     try {
-      if (!attempt.current.sessionId) {
-        const shoot = await createShoot({
-          destination_id: destinationId,
-          reference_profile_ids: profileIds,
-          participants: profileIds.length,
-          style,
-          posture: posture === 'any' ? null : posture,
-          max_difficulty: difficulty,
-          orientation,
-          accessibility_tags: access,
-          requested_count: count,
-        }).unwrap();
-        attempt.current.sessionId = shoot.id;
-      }
-      const job = await generate({ sessionId: attempt.current.sessionId, idempotencyKey: attempt.current.key }).unwrap();
+      current.sessionId ??= (await createShoot(body).unwrap()).id;
+      const job = await generate({ sessionId: current.sessionId, idempotencyKey: current.key }).unwrap();
       attempt.current = null;
       router.replace({ pathname: '/jobs/[id]', params: { id: job.id } });
     } catch {
@@ -174,6 +176,12 @@ export default function NewPhotoshootScreen() {
       </Section>
 
       <Section title={t('studio.whereTitle')}>
+        {config.data?.scene_ai_trains_on_inputs ? (
+          <>
+            <Banner kind="warning" message={t('studio.freeAiNotice')} />
+            <Button variant="ghost" label={t('studio.freeAiChange')} onPress={() => router.push('/settings/privacy')} />
+          </>
+        ) : null}
         <ScrollView horizontal contentContainerStyle={{ gap: spacing.sm }} showsHorizontalScrollIndicator={false}>
           {(destinations.data?.items ?? []).map((d) => (
             <Pressable

@@ -129,6 +129,49 @@
         "title": "CameraSetup",
         "type": "object"
       },
+      "CaptureAlignment": {
+        "additionalProperties": false,
+        "description": "Summary of on-device guidance at the moment of capture (no frames, no keypoints, no GPS).",
+        "properties": {
+          "mode": {
+            "enum": [
+              "solo",
+              "tripod"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "adjust",
+              "almost",
+              "hold"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "visible_joints": {
+            "maximum": 17.0,
+            "minimum": 0.0,
+            "title": "Visible Joints",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "score",
+          "state",
+          "visible_joints",
+          "mode"
+        ],
+        "title": "CaptureAlignment",
+        "type": "object"
+      },
       "CaptureFeedbackIn": {
         "additionalProperties": false,
         "properties": {
@@ -163,6 +206,16 @@
       "CaptureIn": {
         "additionalProperties": false,
         "properties": {
+          "alignment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaptureAlignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "capture_mode": {
             "$ref": "#/components/schemas/CaptureMode",
             "default": "upload"
@@ -216,6 +269,16 @@
       "CaptureOut": {
         "additionalProperties": false,
         "properties": {
+          "alignment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaptureAlignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "capture_mode": {
             "$ref": "#/components/schemas/CaptureMode"
           },
@@ -313,6 +376,7 @@
           "template_id",
           "compare_preview",
           "compare_title",
+          "alignment",
           "user_rating",
           "success",
           "created_at"

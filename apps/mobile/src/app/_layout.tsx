@@ -92,6 +92,7 @@ function RootNavigator() {
             <Stack.Screen name="jobs/[id]" options={{ headerShown: true, title: '', gestureEnabled: true }} />
             <Stack.Screen name="poses/[id]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="templates/[id]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="guided/[slug]" options={{ headerShown: false }} />
             <Stack.Screen name="captures/[id]" options={{ headerShown: true, title: '' }} />
           </Stack.Protected>
 

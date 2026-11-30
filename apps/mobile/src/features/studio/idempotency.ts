@@ -7,3 +7,19 @@ export function newIdempotencyKey(now: number = Date.now(), random: () => number
   const rand = Array.from({ length: 3 }, () => Math.floor(random() * 2 ** 32).toString(36)).join('');
   return `pp-${now.toString(36)}-${rand}`.slice(0, 64);
 }
+
+export interface PhotoshootAttempt {
+  fingerprint: string;
+  key: string;
+  sessionId?: string;
+}
+
+/** Reuses the attempt only while the request is unchanged, so retries never use stale options. */
+export function nextAttempt(
+  previous: PhotoshootAttempt | null,
+  request: unknown,
+  makeKey: () => string = newIdempotencyKey,
+): PhotoshootAttempt {
+  const fingerprint = JSON.stringify(request);
+  return previous?.fingerprint === fingerprint ? previous : { fingerprint, key: makeKey() };
+}
