@@ -1,0 +1,42 @@
+name: mobile
+
+on:
+  pull_request:
+    paths: ["apps/mobile/**", "packages/**", "package.json", "package-lock.json", ".github/workflows/mobile.yml"]
+  push:
+    branches: [main]
+    paths: ["apps/mobile/**", "packages/**", "package.json", "package-lock.json", ".github/workflows/mobile.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Design tokens (WCAG contrast)
+        run: npm --workspace @posepilot/design-tokens test
+      - name: Typecheck
+        run: npm --workspace @posepilot/mobile run typecheck
+      - name: Lint
+        run: npm --workspace @posepilot/mobile run lint
+      - name: Unit tests
+        run: npm --workspace @posepilot/mobile test -- --ci
+      - name: Expo doctor
+        working-directory: apps/mobile
+        run: npx --yes expo-doctor
+      - name: Production JS bundle (Android + iOS)
+        working-directory: apps/mobile
+        env:
+          EXPO_PUBLIC_API_URL: https://api.example.invalid
+        run: npx expo export --platform android --platform ios --output-dir /tmp/export
+      - name: API types are up to date
+        run: |
+          npx --yes openapi-typescript@7.13.0 packages/api-schema/openapi.json -o /tmp/schema.ts
+          diff -q /tmp/schema.ts apps/mobile/src/services/api/schema.ts

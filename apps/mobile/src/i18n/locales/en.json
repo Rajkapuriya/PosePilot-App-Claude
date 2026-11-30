@@ -1,0 +1,150 @@
+{
+  "_meta": { "status": "source" },
+  "common": {
+    "continue": "Continue",
+    "back": "Back",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "done": "Done",
+    "skip": "Skip",
+    "loading": "Loading…",
+    "learnMore": "Learn more",
+    "or": "or"
+  },
+  "welcome": {
+    "tagline": "Your Personal Photographer, Anywhere.",
+    "body": "Pose ideas made for you and your location, plus live camera guidance to help you take real photos you love.",
+    "getStarted": "Get started",
+    "haveAccount": "I already have an account"
+  },
+  "onboarding": {
+    "step": "Step {{current}} of {{total}}",
+    "s1Title": "Plan the shot",
+    "s1Body": "Add a photo of yourself and of where you are. We suggest poses that suit the scene.",
+    "s2Title": "AI previews are a guide",
+    "s2Body": "Previews are AI-generated and labelled as such. They approximate how a pose could look — they are not real photographs and may not match your likeness exactly.",
+    "s3Title": "Live guidance",
+    "s3Body": "The camera compares your position with the chosen pose on your device. Camera frames are not uploaded.",
+    "s4Title": "Your photos, your control",
+    "s4Body": "Photos are stored privately, never used to train AI by default, and you can delete them at any time."
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "registerTitle": "Create your account",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 10 characters, with letters and a number or symbol.",
+    "login": "Sign in",
+    "register": "Create account",
+    "forgot": "Forgot password?",
+    "continueAsGuest": "Continue as guest",
+    "over18": "I confirm I am 18 or older",
+    "noAccount": "New here? Create an account",
+    "forgotTitle": "Reset your password",
+    "forgotBody": "Enter your email and we'll send you a reset link.",
+    "sendLink": "Send reset link",
+    "forgotSent": "If an account exists for that email, a reset link is on its way.",
+    "resetTitle": "Choose a new password",
+    "newPassword": "New password",
+    "resetDone": "Password updated. Please sign in.",
+    "verifyTitle": "Verifying your email…",
+    "verifyDone": "Your email is verified.",
+    "verifyFailed": "This link is invalid or has expired."
+  },
+  "validation": {
+    "emailInvalid": "Enter a valid email address.",
+    "passwordShort": "Use at least 10 characters.",
+    "passwordWeak": "Include letters and at least one number or symbol.",
+    "passwordWhitespace": "Password can't start or end with a space.",
+    "required": "This field is required.",
+    "over18Required": "You must be 18 or older to use PosePilot AI."
+  },
+  "age": {
+    "title": "One quick check",
+    "body": "PosePilot AI is currently available to adults only.",
+    "confirm": "I am 18 or older"
+  },
+  "consent": {
+    "title": "Your privacy choices",
+    "body": "Review and choose what you agree to. Required items are needed to use the app; everything else is optional and can be changed later in Settings.",
+    "required": "Required",
+    "optional": "Optional",
+    "draftNotice": "Draft document — pending legal review.",
+    "readDocument": "Read document",
+    "terms_of_service": "I agree to the Terms of Service",
+    "privacy_policy": "I have read the Privacy Policy",
+    "image_processing": "Process my photos to provide pose suggestions and feedback",
+    "ai_generation": "Create AI previews from my photos",
+    "analytics": "Share anonymous usage analytics to improve the app",
+    "marketing": "Send me occasional product news",
+    "research": "Use my photos to improve AI models (separate, optional research consent)",
+    "save": "Save and continue",
+    "updated": "Your choices were saved."
+  },
+  "tabs": {
+    "home": "Home",
+    "explore": "Explore",
+    "camera": "Camera",
+    "collections": "Collections",
+    "profile": "Profile"
+  },
+  "home": {
+    "greeting": "Hi, {{name}}",
+    "greetingNoName": "Hi there",
+    "firstRunTitle": "Get set up",
+    "verifyEmail": "Verify your email to secure your account.",
+    "resendVerification": "Resend verification email",
+    "verificationSent": "Verification email sent.",
+    "comingNext": "Photoshoots, pose previews and saved sessions arrive in the next release."
+  },
+  "placeholders": {
+    "exploreTitle": "Pose library",
+    "exploreBody": "Browse poses by place, occasion and style. Coming in the next release.",
+    "cameraTitle": "Guided camera",
+    "cameraBody": "Live pose guidance will be available here. Camera access is only requested when you open it.",
+    "collectionsTitle": "Your collections",
+    "collectionsBody": "Saved poses, trips and photos will appear here."
+  },
+  "profile": {
+    "title": "Profile",
+    "guest": "Guest account",
+    "language": "Language",
+    "sessions": "Signed-in devices",
+    "privacy": "Privacy choices",
+    "deleteAccount": "Delete account",
+    "logout": "Sign out",
+    "logoutAll": "Sign out of all devices",
+    "logoutAllDone": "Signed out of all devices."
+  },
+  "sessions": {
+    "title": "Signed-in devices",
+    "thisDevice": "This device",
+    "unknownDevice": "Unknown device",
+    "lastActive": "Last active {{date}}",
+    "revoke": "Sign out",
+    "empty": "No other active sessions."
+  },
+  "deleteAccount": {
+    "title": "Delete your account",
+    "body": "Your account is locked immediately and your photos and data are permanently erased within 30 days. This can't be undone.",
+    "subscriptionWarning": "Deleting your account does not cancel store subscriptions. Cancel them in the App Store or Google Play first.",
+    "typeToConfirm": "Type DELETE to confirm",
+    "confirm": "Delete my account"
+  },
+  "errors": {
+    "NETWORK_ERROR": "You appear to be offline. Check your connection and try again.",
+    "INVALID_CREDENTIALS": "Email or password is incorrect.",
+    "EMAIL_TAKEN": "An account with this email already exists.",
+    "RATE_LIMITED": "Too many attempts. Please wait a moment and try again.",
+    "ACCOUNT_LOCKED": "This account is locked. Please contact support.",
+    "ACCOUNT_PENDING_DELETION": "This account is scheduled for deletion.",
+    "INVALID_TOKEN": "This link is invalid or has expired.",
+    "SESSION_REVOKED": "You've been signed out. Please sign in again.",
+    "CONSENT_DOCUMENT_OUTDATED": "A document was updated. Please review it again.",
+    "FEATURE_DISABLED": "This feature isn't available right now.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "offline": {
+    "banner": "You're offline. Some features are unavailable."
+  }
+}

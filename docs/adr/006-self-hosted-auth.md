@@ -1,0 +1,4 @@
+# ADR-006: Self-hosted authentication
+**Status:** Accepted · 2026-11-28
+**Decision:** Argon2id passwords; 10-minute HS256 access JWTs bound to a session id (`sid`) and checked against `user_sessions` on every request (so logout/revocation is immediate); 256-bit opaque refresh tokens stored as SHA-256 hashes, rotated on every use, with reuse of a rotated token revoking the whole session. Google/Apple ID tokens verified server-side against provider JWKS (iss/aud/exp/nonce). Refresh token stored in Keychain/Keystore on device; access token in memory only.
+**Consequences:** One indexed DB lookup per request (acceptable for MVP; cacheable in Redis later). Clients MUST single-flight refreshes — implemented in `apps/mobile/src/features/auth/refreshCoordinator.ts` and covered by tests. Moving to asymmetric keys (for admin/service separation) is a planned hardening step.

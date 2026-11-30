@@ -1,0 +1,13 @@
+{
+  "name": "posepilot-ai",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "mobile": "npm --workspace @posepilot/mobile run start",
+    "lint": "npm --workspaces --if-present run lint",
+    "typecheck": "npm --workspaces --if-present run typecheck",
+    "test": "npm --workspaces --if-present run test"
+  },
+  "engines": { "node": ">=22" }
+}
