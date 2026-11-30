@@ -62,7 +62,7 @@ def figure(
     shin: float = 1.0,
     box: tuple[float, float, float] = (0.5, 0.92, 0.78),
 ) -> list[list[float]]:
-    """Return 17 [x, y] keypoints fitted so the figure is `box=(centre_x, bottom_y, height)`."""
+    """Return 17 [x, y] square-space keypoints; `box=(centre_x, bottom_y, height)`."""
     up = _dir(180 - lean)
     perp = (-up[1], up[0])
     hip_c: Point = (0.0, 0.0)
@@ -103,10 +103,39 @@ def figure(
     mid_x = (max(xs) + min(xs)) / 2
     return [
         [
-            round(min(max(cx + (x - mid_x) * scale, 0.0), 1.0), 3),
-            round(min(max(bottom - (max(ys) - y) * scale, 0.0), 1.0), 3),
+            cx + (x - mid_x) * scale,
+            bottom - (max(ys) - y) * scale,
         ]
         for x, y in pts
+    ]
+
+
+FRAME_ASPECT = {"portrait": 3 / 4, "landscape": 4 / 3}  # width / height
+
+
+def fit_frame(people: list[list[list[float]]], orientation: str) -> list[list[list[float]]]:
+    """Convert square-space figures to frame-normalised coordinates without distorting them.
+
+    Figures are drawn in square space; the stored x is a fraction of the frame *width*, so it is
+    divided by the frame aspect. The group keeps its horizontal centre and is scaled down (feet
+    stay put) if it would leave the frame.
+    """
+    aspect = FRAME_ASPECT.get(orientation, FRAME_ASPECT["portrait"])
+    xs = [p[0] for person in people for p in person]
+    bottom = max(p[1] for person in people for p in person)
+    mid = (min(xs) + max(xs)) / 2
+    half = (max(xs) - min(xs)) / 2 / aspect
+    scale = min(1.0, 0.47 / half) if half else 1.0
+    centre = min(max(mid, 0.03 + half * scale), 0.97 - half * scale)
+    return [
+        [
+            [
+                round(centre + (x - mid) / aspect * scale, 4),
+                round(bottom - (bottom - y) * scale, 4),
+            ]
+            for x, y in person
+        ]
+        for person in people
     ]
 
 

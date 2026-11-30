@@ -162,6 +162,23 @@ async def test_pose_library_filters_and_favorites(
     assert {"slug": "casual", "i18n_key": "styles.casual"} in styles
 
 
+def test_template_figures_keep_their_authored_proportions() -> None:
+    import math
+
+    for t in TEMPLATES:
+        aspect = 4 / 3 if t.orientation == "landscape" else 3 / 4
+        stored = t.as_row(0)["target_keypoints"]["people"]
+        assert all(0 <= v <= 1 for person in stored for point in person for v in point), t.slug
+        for authored, fitted in zip(t.people, stored, strict=True):
+            for a, b in ((5, 7), (7, 9), (11, 13), (13, 15), (5, 6)):  # limb directions
+                want = math.atan2(authored[b][0] - authored[a][0], authored[b][1] - authored[a][1])
+                got = math.atan2(
+                    (fitted[b][0] - fitted[a][0]) * aspect, fitted[b][1] - fitted[a][1]
+                )
+                diff = abs((want - got + math.pi) % (2 * math.pi) - math.pi)
+                assert math.degrees(diff) < 1.0, (t.slug, a, b)
+
+
 def test_bundled_offline_pose_pack_is_up_to_date() -> None:
     import json
     from pathlib import Path
