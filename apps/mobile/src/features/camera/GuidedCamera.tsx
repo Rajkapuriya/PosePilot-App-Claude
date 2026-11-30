@@ -7,13 +7,14 @@ import { Accelerometer } from 'expo-sensors';
 import * as Speech from 'expo-speech';
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { AppState, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera, CommonResolutions, useCameraDevice, usePhotoOutput } from 'react-native-vision-camera';
 
-import { AppText } from '@/components';
+import { AppText, Button } from '@/components';
 import { preferences } from '@/services/storage/preferences';
 
+import { useCameraHealth } from './cameraHealth';
 import type { TakenPhoto } from './CaptureReview';
 import { rollDegrees } from './guidance';
 import { mirror, visibleCount } from './pose';
@@ -54,7 +55,8 @@ export function GuidedCamera({ pose, onPhoto }: { pose: OfflinePose; onPhoto(pho
   const [facing, setFacing] = useState<'back' | 'front'>('back');
   const [mode, setMode] = useState<Mode>('solo');
   const [timer, setTimer] = useState<number>(0);
-  const [torch, setTorch] = useState(false);
+  // undefined until used: asking for torch before the camera runs (or without a flash) is an error.
+  const [torch, setTorch] = useState<boolean | undefined>(undefined);
   const [voice, setVoice] = useState(() => preferences.isVoiceOn());
   const [haptics, setHaptics] = useState(() => preferences.isHapticsOn());
   const [auto, setAuto] = useState(false); // always opt-in
@@ -63,7 +65,9 @@ export function GuidedCamera({ pose, onPhoto }: { pose: OfflinePose; onPhoto(pho
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [countdown, setCountdown] = useState(0);
   const [roll, setRoll] = useState(0);
-  const [cameraError, setCameraError] = useState(false);
+  const [foreground, setForeground] = useState(true);
+  const [captureFailed, setCaptureFailed] = useState(false);
+  const [analysisWaitOver, setAnalysisWaitOver] = useState(false);
   const busy = useRef(false);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -82,7 +86,12 @@ export function GuidedCamera({ pose, onPhoto }: { pose: OfflinePose; onPhoto(pho
     onAutoCapture: () => void capture('auto'),
   });
   const { support, frameOutput } = usePoseFrames(onResult);
-  const liveOn = support === 'ready' && target !== null;
+  const framesPossible = support === 'ready' && target !== null;
+  // Wait briefly for the pose model so the camera is configured once, not twice.
+  const settled = support !== 'loading' || target === null || analysisWaitOver;
+  const isActive = focused && foreground;
+  const { health, retry, handlers } = useCameraHealth(isActive && settled, framesPossible);
+  const liveOn = framesPossible && !health.framesOff;
 
   useFocusEffect(
     useCallback(() => {
@@ -98,6 +107,16 @@ export function GuidedCamera({ pose, onPhoto }: { pose: OfflinePose; onPhoto(pho
   );
 
   useEffect(() => {
+    const timer = setTimeout(() => setAnalysisWaitOver(true), 4000);
+    // Android takes the camera away from background apps; release it and reopen on return.
+    const subscription = AppState.addEventListener('change', (s) => setForeground(s === 'active'));
+    return () => {
+      clearTimeout(timer);
+      subscription.remove();
+    };
+  }, []);
+
+  useEffect(() => {
     Accelerometer.setUpdateInterval(200);
     const subscription = Accelerometer.addListener(({ x, y }) => setRoll(rollDegrees(x, y)));
     return () => subscription.remove();
@@ -106,6 +125,7 @@ export function GuidedCamera({ pose, onPhoto }: { pose: OfflinePose; onPhoto(pho
   async function capture(trigger: 'manual' | 'timer' | 'auto') {
     if (busy.current) return;
     busy.current = true;
+    setCaptureFailed(false);
     try {
       const file = await photoOutput.capturePhotoToFile({ flashMode: 'off' }, {});
       if (haptics) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -119,8 +139,9 @@ export function GuidedCamera({ pose, onPhoto }: { pose: OfflinePose; onPhoto(pho
             ? { score: g.score, state: g.state, visible_joints: joints, mode }
             : null,
       });
-    } catch {
-      setCameraError(true);
+    } catch (error) {
+      if (__DEV__) console.warn('Photo capture failed:', (error as Error)?.message);
+      setCaptureFailed(true);
     } finally {
       busy.current = false;
     }
@@ -167,7 +188,7 @@ export function GuidedCamera({ pose, onPhoto }: { pose: OfflinePose; onPhoto(pho
   const g = view.guidance;
   let status = t(`camera.msg.${g.message}`);
   if (target === null) status = t('camera.twoPeople');
-  else if (support === 'unsupported') status = t('camera.unsupported');
+  else if (support === 'unsupported' || health.framesOff) status = t('camera.unsupported');
   else if (support === 'loading') status = t('camera.loading');
   const icon = !liveOn ? 'ℹ' : g.state === 'hold' ? '✓' : g.state === 'almost' ? '◐' : '➜';
   const level = roll <= LEVEL_TOLERANCE || Math.abs(roll - 90) <= LEVEL_TOLERANCE;
@@ -186,12 +207,13 @@ export function GuidedCamera({ pose, onPhoto }: { pose: OfflinePose; onPhoto(pho
           icon="camera-reverse"
           label={t('camera.flip')}
           onPress={() => {
-            setTorch(false);
+            setTorch(undefined);
             setFacing(facing === 'back' ? 'front' : 'back');
+            retry(); // a different camera: forget the previous one's state
           }}
         />
         {device?.hasTorch ? (
-          <HudButton icon="flashlight" label={t('camera.torch')} on={torch} onPress={() => setTorch(!torch)} />
+          <HudButton icon="flashlight" label={t('camera.torch')} on={!!torch} onPress={() => setTorch(!torch)} />
         ) : null}
       </View>
 
@@ -201,23 +223,22 @@ export function GuidedCamera({ pose, onPhoto }: { pose: OfflinePose; onPhoto(pho
           setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })
         }
       >
-        {device && !cameraError ? (
+        {device && settled ? (
           <Camera
+            key={health.attempt}
             style={StyleSheet.absoluteFill}
             device={device}
-            isActive={focused}
+            isActive={isActive}
             outputs={liveOn ? [photoOutput, frameOutput] : [photoOutput]}
-            torchMode={torch ? 'on' : 'off'}
+            torchMode={health.running && torch !== undefined ? (torch ? 'on' : 'off') : undefined}
+            // Explicit: with 'auto', Android reports front-camera frames as not mirrored.
+            mirrorMode={facing === 'front' ? 'on' : 'off'}
             orientationSource="device"
             enableNativeZoomGesture
             enableNativeTapToFocusGesture
-            onError={() => setCameraError(true)}
+            {...handlers}
           />
-        ) : (
-          <View style={styles.centre}>
-            <AppText style={styles.white}>{t('camera.noCamera')}</AppText>
-          </View>
-        )}
+        ) : null}
         <PoseOverlay
           target={target && g.mirrored ? mirror(target) : target}
           live={liveOn ? view.live : null}
@@ -227,6 +248,22 @@ export function GuidedCamera({ pose, onPhoto }: { pose: OfflinePose; onPhoto(pho
           good={g.state === 'hold'}
           showGrid={grid}
         />
+        {health.failed ? (
+          <View style={[styles.centre, styles.scrim]} accessibilityLiveRegion="assertive">
+            <AppText style={styles.white}>{t(device ? 'camera.noCamera' : 'camera.noDevice')}</AppText>
+            {/* The technical reason is for testers; release builds show only the message above. */}
+            {__DEV__ ? (
+              <AppText variant="caption" style={styles.white}>
+                {health.lastError ?? (device ? 'The camera did not start in time.' : 'No camera was found.')}
+              </AppText>
+            ) : null}
+            <Button label={t('common.retry')} onPress={retry} />
+          </View>
+        ) : health.interrupted ? (
+          <View style={[styles.centre, styles.scrim]} accessibilityLiveRegion="polite">
+            <AppText style={styles.white}>{t('camera.interrupted')}</AppText>
+          </View>
+        ) : null}
         {countdown > 0 ? (
           <View style={styles.centre} pointerEvents="none">
             <AppText style={styles.countdown} accessibilityLiveRegion="assertive">{String(countdown)}</AppText>
@@ -242,6 +279,9 @@ export function GuidedCamera({ pose, onPhoto }: { pose: OfflinePose; onPhoto(pho
         style={[styles.pill, g.state === 'hold' && liveOn ? styles.pillGood : null]}
       >
         <AppText variant="headline" style={styles.white}>{`${icon} ${status}`}</AppText>
+        {captureFailed ? (
+          <AppText variant="caption" style={styles.white}>{t('camera.captureFailed')}</AppText>
+        ) : null}
         {liveOn && view.light ? (
           <AppText variant="caption" style={styles.white}>{t(`camera.light.${view.light}`)}</AppText>
         ) : null}
@@ -298,7 +338,8 @@ const styles = StyleSheet.create({
   hudButton: { minWidth: 56, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   white: { color: '#FFFFFF' },
   preview: { width: '100%', aspectRatio: 3 / 4, overflow: 'hidden', backgroundColor: '#111111' },
-  centre: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  centre: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
+  scrim: { backgroundColor: 'rgba(0,0,0,0.75)' },
   countdown: { color: '#FFFFFF', fontSize: 96, lineHeight: 110, fontWeight: '700' },
   pill: { flex: 1, margin: 8, padding: 12, borderRadius: 16, backgroundColor: '#161922', justifyContent: 'center' },
   pillGood: { backgroundColor: '#14532D' },

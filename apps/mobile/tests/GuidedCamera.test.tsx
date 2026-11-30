@@ -9,25 +9,38 @@ import type { FrameResult } from '@/features/camera/usePoseFrames';
 import '@/i18n';
 import { makeStore } from '@/store';
 
+interface CameraProps {
+  outputs: unknown[];
+  isActive: boolean;
+  torchMode?: string;
+  mirrorMode?: string;
+  onStarted(): void;
+  onStopped(): void;
+  onError(e: Error): void;
+  onInterruptionStarted(): void;
+  onInterruptionEnded(): void;
+}
+
 const mockState = {
   hasPermission: true,
   canRequest: true,
+  hasDevice: true,
   support: 'ready' as 'ready' | 'unsupported' | 'loading',
   slug: 'hands-on-hips',
   deliver: null as null | ((r: FrameResult) => void),
   request: jest.fn(),
   capture: jest.fn(() => Promise.resolve({ filePath: '/tmp/p.jpg', width: 3024, height: 4032 })),
-  outputs: [] as unknown[],
+  camera: {} as CameraProps,
   deleted: [] as string[],
 };
 
 jest.mock('react-native-vision-camera', () => ({
-  Camera: (p: { outputs: unknown[] }) => {
-    mockState.outputs = p.outputs;
+  Camera: (p: CameraProps) => {
+    mockState.camera = p;
     return null;
   },
   CommonResolutions: { UHD_4_3: { width: 3024, height: 4032 } },
-  useCameraDevice: () => ({ id: 'back', hasTorch: true }),
+  useCameraDevice: () => (mockState.hasDevice ? { id: 'back', hasTorch: true } : undefined),
   useCameraPermission: () => ({
     hasPermission: mockState.hasPermission,
     canRequestPermission: mockState.canRequest,
@@ -94,7 +107,7 @@ async function open() {
 describe('guided camera', () => {
   let now = 1_000_000;
   beforeEach(() => {
-    Object.assign(mockState, { hasPermission: true, canRequest: true, support: 'ready', slug: 'hands-on-hips' });
+    Object.assign(mockState, { hasPermission: true, canRequest: true, hasDevice: true, support: 'ready', slug: 'hands-on-hips' });
     mockState.deleted = [];
     jest.clearAllMocks();
     now = 1_000_000;
@@ -152,11 +165,112 @@ describe('guided camera', () => {
     await open();
     expect(screen.getByText(/isn't supported on this device/)).toBeOnTheScreen();
     expect(screen.getByText(/1\. Place both hands on your hips/)).toBeOnTheScreen();
-    expect(mockState.outputs).toEqual([expect.objectContaining({ kind: 'photo' })]);
+    expect(mockState.camera.outputs).toEqual([expect.objectContaining({ kind: 'photo' })]);
     expect(screen.queryByLabelText('Auto')).toBeNull();
     await fireEvent.press(screen.getByTestId('shutter'));
     expect(mockState.capture).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/Pose match/)).toBeNull(); // no invented score
+  });
+
+  describe('camera problems', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+    afterEach(() => jest.useRealTimers());
+    const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
+    const emit = (f: () => void) => act(async () => f());
+
+    it('a harmless error while starting does not hide the camera', async () => {
+      await open();
+      await emit(() => mockState.camera.onError(new Error('Camera is not active.')));
+      await emit(() => mockState.camera.onStarted());
+      await wait(20_000);
+      expect(screen.queryByText(/couldn't start/)).toBeNull();
+      expect(mockState.camera.isActive).toBe(true);
+    });
+
+    it('never asks for torch before it is used, and only while running', async () => {
+      await open();
+      expect(mockState.camera.torchMode).toBeUndefined();
+      await fireEvent.press(screen.getByLabelText('Light'));
+      expect(mockState.camera.torchMode).toBeUndefined(); // not running yet
+      await emit(() => mockState.camera.onStarted());
+      expect(mockState.camera.torchMode).toBe('on');
+      await fireEvent.press(screen.getByLabelText('Flip'));
+      expect(mockState.camera).toMatchObject({ torchMode: undefined, mirrorMode: 'on' });
+    });
+
+    it('drops live guidance if the camera cannot start with it, then works', async () => {
+      await open();
+      expect(mockState.camera.outputs).toHaveLength(2);
+      await emit(() => mockState.camera.onError(new Error('Failed to apply the stream configuration')));
+      await wait(2_100);
+      expect(mockState.camera.outputs).toHaveLength(1);
+      await emit(() => mockState.camera.onStarted());
+      await wait(20_000);
+      expect(screen.queryByText(/couldn't start/)).toBeNull();
+      expect(screen.getByText(/isn't supported on this device/)).toBeOnTheScreen();
+    });
+
+    it('a real failure shows the reason to testers and can be retried', async () => {
+      mockState.support = 'unsupported';
+      await open();
+      await emit(() => mockState.camera.onError(new Error('Camera is disabled by policy')));
+      await wait(2_100);
+      expect(screen.getByText(/couldn't start/)).toBeOnTheScreen();
+      expect(screen.getByText('Camera is disabled by policy')).toBeOnTheScreen();
+      await fireEvent.press(screen.getByText('Try again'));
+      await emit(() => mockState.camera.onStarted());
+      expect(screen.queryByText(/couldn't start/)).toBeNull();
+    });
+
+    it('a camera that never starts, or does not exist, ends in a message instead of black', async () => {
+      mockState.hasDevice = false;
+      mockState.support = 'unsupported';
+      await open();
+      expect(screen.queryByText(/No camera was found/)).toBeNull(); // still looking
+      await wait(8_100);
+      expect(screen.getByText('No camera was found on this device.')).toBeOnTheScreen();
+    });
+
+    it('flipping starts over, so a front camera that never starts is reported', async () => {
+      mockState.support = 'unsupported';
+      await open();
+      await emit(() => mockState.camera.onStarted());
+      await fireEvent.press(screen.getByLabelText('Flip'));
+      await wait(8_100);
+      expect(screen.getByText(/couldn't start/)).toBeOnTheScreen();
+    });
+
+    it('an error while running does not shorten a later restart', async () => {
+      mockState.support = 'unsupported';
+      await open();
+      await emit(() => mockState.camera.onStarted());
+      await emit(() => mockState.camera.onError(new Error('The zoom animation was canceled')));
+      await emit(() => mockState.camera.onStopped());
+      await wait(5_000);
+      expect(screen.queryByText(/couldn't start/)).toBeNull();
+    });
+
+    it('waits for another app to release the camera instead of failing', async () => {
+      await open();
+      await emit(() => mockState.camera.onInterruptionStarted());
+      await wait(30_000);
+      expect(screen.getByText(/resume automatically/)).toBeOnTheScreen();
+      await emit(() => mockState.camera.onInterruptionEnded());
+      await emit(() => mockState.camera.onStarted());
+      expect(screen.queryByText(/resume automatically/)).toBeNull();
+    });
+
+    it('a failed photo keeps the camera and says so', async () => {
+      await open();
+      await emit(() => mockState.camera.onStarted());
+      mockState.capture.mockImplementationOnce(() => Promise.reject(new Error('busy')));
+      await fireEvent.press(screen.getByTestId('shutter'));
+      expect(screen.getByText(/photo couldn't be taken/)).toBeOnTheScreen();
+      expect(screen.queryByText(/couldn't start/)).toBeNull();
+    });
   });
 
   it('two-person poses say live matching is not available', async () => {

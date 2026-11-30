@@ -445,7 +445,7 @@
     "twoPeopleShort": "Two people: steps only, no live matching",
     "unsupported": "Live guidance isn't supported on this device. Follow the steps below.",
     "loading": "Starting live guidance…",
-    "noCamera": "The camera isn't available right now. Close other camera apps and try again.",
+    "noCamera": "The camera couldn't start. Close other apps using it and try again.",
     "unknownPoseTitle": "Pose not available",
     "unknownPoseBody": "This pose isn't in the app's guided pack. Update the app or choose another pose.",
     "permissionTitle": "Use your camera for live guidance",
@@ -498,6 +498,9 @@
       "adjustRightLeg": "Adjust your right leg to match the outline",
       "holdStill": "Almost there, hold still",
       "perfect": "Great, hold it!"
-    }
+    },
+    "noDevice": "No camera was found on this device.",
+    "interrupted": "Another app is using the camera. It will resume automatically.",
+    "captureFailed": "The photo couldn't be taken. Try again."
   }
 }
