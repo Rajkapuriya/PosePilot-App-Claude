@@ -17,3 +17,5 @@ Format: context → decision → consequences. Status is one of Proposed / Accep
 | [011](011-consent-model.md) | Purpose-level consent bound to versioned legal documents | Accepted |
 | [012](012-generation-pipeline.md) | Resumable per-pose generation with per-pose credit settlement | Accepted |
 | [013](013-opt-in-tracing.md) | Opt-in, privacy-preserving OpenTelemetry tracing | Accepted |
+| [014](014-gemini-free-tier.md) | Gemini free tier for development, with hard privacy limits | Accepted |
+| [015](015-guided-camera.md) | Guided camera: VisionCamera 5, MoveNet, pure guidance engine | Accepted, pending device verification |

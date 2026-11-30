@@ -67,6 +67,11 @@ export default function TemplateScreen() {
       </Card>
       <AppText variant="caption" tone="secondary">{t('library.englishOnly')}</AppText>
 
+      <Button
+        label={t('camera.startGuided')}
+        onPress={() => router.push({ pathname: '/guided/[slug]', params: { slug: p.slug, templateId: p.id } })}
+      />
+
       <Card>
         <AppText variant="headline">{t('library.tryTitle')}</AppText>
         <AppText tone="secondary">{t('library.tryBody')}</AppText>

@@ -195,6 +195,7 @@ def build_mock_providers(faults: MockFaults | None = None) -> AIProviders:
     f = faults or MockFaults()
     return AIProviders(
         name=PROVIDER,
+        image_provider=PROVIDER,
         scene=MockSceneAnalyzer(f),
         generator=MockImageGenerator(f),
         judge=MockQualityJudge(f),

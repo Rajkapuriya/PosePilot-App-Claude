@@ -15,7 +15,7 @@ from app.models.pose import PoseTemplate
 from app.models.user import User
 from app.providers.storage import ObjectStorage
 from app.schemas.common import Page
-from app.schemas.studio import CaptureFeedbackIn, CaptureIn, CaptureOut
+from app.schemas.studio import CaptureAlignment, CaptureFeedbackIn, CaptureIn, CaptureOut
 from app.services.common import ImageSigner, delete_media_assets, owned_media, page
 
 
@@ -61,6 +61,9 @@ class CaptureService:
             compare_preview=compare,
             compare_is_mock=is_mock,
             compare_title=title,
+            alignment=CaptureAlignment.model_validate(capture.alignment)
+            if capture.alignment
+            else None,
             user_rating=capture.user_rating,
             success=capture.success,
             created_at=capture.created_at,
@@ -95,6 +98,7 @@ class CaptureService:
             generated_pose_id=data.generated_pose_id,
             template_id=data.template_id,
             capture_mode=data.capture_mode,
+            alignment=data.alignment.model_dump() if data.alignment else {},
         )
         self.db.add(capture)
         try:

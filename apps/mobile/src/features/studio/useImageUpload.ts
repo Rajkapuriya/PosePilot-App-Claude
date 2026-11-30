@@ -41,7 +41,7 @@ export function useImageUpload(mediaKind: UploadUrlRequest['kind']) {
       const asset = result.assets[0];
       setState({ kind: 'uploading' });
       try {
-        const prepared = await prepareImage(asset.uri, asset.width, asset.height);
+        const prepared = await prepareImage(asset.uri);
         const media = await uploadWithStore(dispatch, mediaKind, prepared);
         setState({ kind: 'idle' });
         return media;

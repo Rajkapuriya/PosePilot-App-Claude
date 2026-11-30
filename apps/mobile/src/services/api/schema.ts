@@ -951,6 +951,26 @@ export interface components {
              */
             zoom: "0.5x" | "1x" | "2x";
         };
+        /**
+         * CaptureAlignment
+         * @description Summary of on-device guidance at the moment of capture (no frames, no keypoints, no GPS).
+         */
+        CaptureAlignment: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "solo" | "tripod";
+            /** Score */
+            score: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "adjust" | "almost" | "hold";
+            /** Visible Joints */
+            visible_joints: number;
+        };
         /** CaptureFeedbackIn */
         CaptureFeedbackIn: {
             /** Rating */
@@ -960,6 +980,7 @@ export interface components {
         };
         /** CaptureIn */
         CaptureIn: {
+            alignment?: components["schemas"]["CaptureAlignment"] | null;
             /** @default upload */
             capture_mode: components["schemas"]["CaptureMode"];
             /** Generated Pose Id */
@@ -979,6 +1000,7 @@ export interface components {
         CaptureMode: "upload" | "manual" | "timer" | "auto";
         /** CaptureOut */
         CaptureOut: {
+            alignment: components["schemas"]["CaptureAlignment"] | null;
             capture_mode: components["schemas"]["CaptureMode"];
             /**
              * Compare Is Mock

@@ -31,11 +31,14 @@ export const { useMediaQuery, useDeleteMediaMutation } = mediaApi;
 const MAX_EDGE = 2048;
 
 /** Downscale + re-encode as JPEG (strips EXIF/GPS on device). */
-export async function prepareImage(uri: string, width: number, height: number): Promise<PreparedImage> {
-  const scale = Math.min(1, MAX_EDGE / Math.max(width, height));
-  const context = ImageManipulator.ImageManipulator.manipulate(uri);
-  if (scale < 1) context.resize({ width: Math.round(width * scale), height: Math.round(height * scale) });
-  const rendered = await context.renderAsync();
+export async function prepareImage(uri: string): Promise<PreparedImage> {
+  // Render first: sizes reported by cameras/pickers may be pre-rotation, which would distort a resize.
+  let rendered = await ImageManipulator.ImageManipulator.manipulate(uri).renderAsync();
+  const { width, height } = rendered;
+  if (Math.max(width, height) > MAX_EDGE) {
+    const target = width >= height ? { width: MAX_EDGE } : { height: MAX_EDGE };
+    rendered = await ImageManipulator.ImageManipulator.manipulate(rendered).resize(target).renderAsync();
+  }
   const saved = await rendered.saveAsync({ compress: 0.88, format: ImageManipulator.SaveFormat.JPEG });
   const size = (await fetch(saved.uri).then((r) => r.blob())).size;
   return { uri: saved.uri, contentType: 'image/jpeg', byteSize: size };

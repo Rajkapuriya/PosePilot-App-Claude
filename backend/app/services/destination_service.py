@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.errors import AppError, ErrorCode, not_found
+from app.models.consent import ConsentPurpose
 from app.models.credits import AIProviderUsage
 from app.models.destination import AnalysisStatus, Destination, SceneAnalysis
 from app.models.media import MediaAsset, MediaKind, MediaStatus
@@ -22,6 +23,7 @@ from app.schemas.common import Page
 from app.schemas.studio import DestinationIn, DestinationOut, DestinationPatch
 from app.security.rate_limit import RateLimiter
 from app.services.common import ImageSigner, delete_media_assets, media_by_id, owned_media, page
+from app.services.consent_service import ConsentService
 
 log = structlog.get_logger(__name__)
 
@@ -162,12 +164,32 @@ async def run_scene_analysis(
         await db.commit()
         return dest.analysis_status
 
+    # Re-check consent at execution time: it may have been withdrawn after queueing.
+    owner = await db.get(User, dest.owner_id)
+    consents = ConsentService(db)
+    if owner is None or not await consents.has_valid(owner, (ConsentPurpose.IMAGE_PROCESSING,)):
+        dest.analysis_status = AnalysisStatus.FAILED
+        dest.analysis_error = "consent_withdrawn"
+        await db.commit()
+        return dest.analysis_status
+    analyzer, provider = ai.scene, ai.name
+    if ai.scene_trains_on_inputs and not await consents.has_valid(
+        owner, (ConsentPurpose.RESEARCH,)
+    ):
+        # No training on user photos by default: use the local, non-AI analyser instead.
+        if ai.scene_fallback is None:
+            dest.analysis_status = AnalysisStatus.FAILED
+            dest.analysis_error = "research_consent_required"
+            await db.commit()
+            return dest.analysis_status
+        analyzer, provider = ai.scene_fallback, "mock"
+
     data = await storage.get_bytes(media.storage_key)
     started = time.perf_counter()
     outcome = "ok"
-    provider, model = ai.name, "unknown"
+    model = "unknown"
     try:
-        output = await ai.scene.analyze(
+        output = await analyzer.analyze(
             ImageInput(data=data, content_type=media.content_type or "image/jpeg", role="scene"),
             locale,
         )

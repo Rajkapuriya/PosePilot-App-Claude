@@ -4,7 +4,7 @@
 
 An AI camera assistant that helps people take better **real** photographs: personalised pose previews for their location, step-by-step instructions, and live on-device pose guidance.
 
-**Status:** Phase 2 (Core AI photoshoot MVP, **mock AI provider**) — see [docs/phase-2-report.md](docs/phase-2-report.md). Not production-ready; legal documents are unreviewed drafts. Phone testing: [docs/device-testing.md](docs/device-testing.md).
+**Status:** Phase 3 (guided camera) code-complete, **not yet run on a device**; previews use mock images. See [docs/phase-3-report.md](docs/phase-3-report.md). Not production-ready; legal documents are unreviewed drafts.
 
 ## Repository layout
 
@@ -27,8 +27,8 @@ See [docs/development.md](docs/development.md) for full setup.
 # Backend tests (no Docker needed — uses embedded PostgreSQL)
 cd backend && uv sync && uv run pytest
 
-# Full local stack (requires Docker)
-docker compose up --build          # API on http://localhost:8000/api/v1/docs
+# Full local stack, no Docker
+cd backend && uv run python -m app.devserver    # prints the address for your phone
 
 # Mobile
 npm install

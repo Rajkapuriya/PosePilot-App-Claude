@@ -9,7 +9,7 @@ from a wheelchair), `low_mobility` (no getting up/down from the ground), `no_arm
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.data.skeleton import figure, keypoints
+from app.data.skeleton import figure, fit_frame, keypoints
 
 
 def seated(**kw: Any) -> list[list[float]]:
@@ -60,7 +60,7 @@ class Template:
             "accessibility_tags": self.accessibility,
             "safety_tags": self.safety,
             "setup_minutes": self.setup_minutes,
-            "target_keypoints": keypoints(*self.people),
+            "target_keypoints": keypoints(*fit_frame(self.people, self.orientation)),
             "guidance": {
                 "subject_steps": self.subject_steps,
                 "photographer_tip": self.photographer_tip,
@@ -307,7 +307,7 @@ TEMPLATES: list[Template] = [
         "leaning",
         "easy",
         "landscape",
-        [figure(lean=6, la=(60, 70), ra=(-60, -70), head_turn=0.5, box=(RIGHT, 0.95, 0.7))],
+        [figure(lean=6, la=(18, -95), ra=(-18, 95), head_turn=0.5, box=(RIGHT, 0.95, 0.7))],
         [
             "Rest your forearms on a sturdy railing.",
             "Turn your head toward the view.",

@@ -162,6 +162,36 @@ async def test_pose_library_filters_and_favorites(
     assert {"slug": "casual", "i18n_key": "styles.casual"} in styles
 
 
+def test_template_figures_keep_their_authored_proportions() -> None:
+    import math
+
+    for t in TEMPLATES:
+        aspect = 4 / 3 if t.orientation == "landscape" else 3 / 4
+        stored = t.as_row(0)["target_keypoints"]["people"]
+        assert all(0 <= v <= 1 for person in stored for point in person for v in point), t.slug
+        for authored, fitted in zip(t.people, stored, strict=True):
+            for a, b in ((5, 7), (7, 9), (11, 13), (13, 15), (5, 6)):  # limb directions
+                want = math.atan2(authored[b][0] - authored[a][0], authored[b][1] - authored[a][1])
+                got = math.atan2(
+                    (fitted[b][0] - fitted[a][0]) * aspect, fitted[b][1] - fitted[a][1]
+                )
+                diff = abs((want - got + math.pi) % (2 * math.pi) - math.pi)
+                assert math.degrees(diff) < 1.0, (t.slug, a, b)
+
+
+def test_bundled_offline_pose_pack_is_up_to_date() -> None:
+    import json
+    from pathlib import Path
+
+    from app.cli import offline_pose_pack
+
+    repo = Path(__file__).resolve().parents[2]
+    pack = json.loads(
+        (repo / "apps/mobile/src/features/camera/offlinePoses.json").read_text(encoding="utf-8")
+    )
+    assert pack == json.loads(json.dumps(offline_pose_pack())), "run: app.cli export-poses"
+
+
 def test_planner_respects_accessibility_and_hazards() -> None:
     from types import SimpleNamespace
     from typing import Any, cast
@@ -219,9 +249,15 @@ async def test_capture_and_compare_with_feedback(client: AsyncClient, container:
     pose = (await client.get(f"{API}/generation-jobs/{job['id']}", headers=h)).json()["poses"][0]
 
     media_id = await upload(client, container, token, "capture")
+    alignment = {"score": 91, "state": "hold", "visible_joints": 17, "mode": "tripod"}
     resp = await client.post(
         f"{API}/captures",
-        json={"media_id": media_id, "generated_pose_id": pose["id"], "capture_mode": "manual"},
+        json={
+            "media_id": media_id,
+            "generated_pose_id": pose["id"],
+            "capture_mode": "auto",
+            "alignment": alignment,
+        },
         headers=h,
     )
     assert resp.status_code == 201, resp.text
@@ -229,6 +265,13 @@ async def test_capture_and_compare_with_feedback(client: AsyncClient, container:
     assert capture["photo"]["url"] and capture["compare_preview"]["url"]
     assert capture["compare_title"] == pose["title"]
     assert capture["compare_is_mock"] is True
+    assert capture["alignment"] == alignment and capture["capture_mode"] == "auto"
+    bad = await client.post(
+        f"{API}/captures",
+        json={"media_id": media_id, "alignment": {**alignment, "gps": "19.07,72.87"}},
+        headers=h,
+    )
+    assert bad.status_code == 422  # unknown fields (e.g. location) are refused
     again = await client.post(
         f"{API}/captures", json={"media_id": media_id, "generated_pose_id": pose["id"]}, headers=h
     )

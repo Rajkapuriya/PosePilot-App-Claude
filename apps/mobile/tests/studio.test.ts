@@ -1,4 +1,4 @@
-import { newIdempotencyKey } from '@/features/studio/idempotency';
+import { newIdempotencyKey, nextAttempt } from '@/features/studio/idempotency';
 import { isTerminal, outcome, pollInterval, POLL_MS, progressSteps } from '@/features/studio/jobProgress';
 import { toQuery } from '@/features/studio/libraryFilters';
 import { COCO_EDGES, peopleOf, segmentsFor, type Keypoint } from '@/features/studio/poseGeometry';
@@ -61,6 +61,17 @@ describe('idempotency keys', () => {
     expect(a).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
     expect(a).not.toEqual(b);
     expect(newIdempotencyKey(1, () => 0.5)).toEqual(newIdempotencyKey(1, () => 0.5));
+  });
+});
+
+describe('photoshoot attempts', () => {
+  it('reuses session and key for a retry, but never after options change', () => {
+    const first = nextAttempt(null, { count: 4 });
+    first.sessionId = 's1';
+    expect(nextAttempt(first, { count: 4 })).toBe(first);
+    const changed = nextAttempt(first, { count: 2 });
+    expect(changed.sessionId).toBeUndefined();
+    expect(changed.key).not.toBe(first.key);
   });
 });
 

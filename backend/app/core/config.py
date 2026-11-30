@@ -67,6 +67,11 @@ class Settings(BaseSettings):
 
     # Providers
     ai_provider: Literal["mock", "gemini", "openai"] = "mock"
+    ai_image_provider: Literal["mock"] = "mock"  # real renderers are added once approved
+    gemini_api_key: SecretStr | None = None
+    gemini_tier: Literal["free", "paid"] = "free"
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_timeout_seconds: float = 30.0
     moderation_provider: Literal["mock", "openai"] = "mock"
     email_provider: Literal["smtp", "memory"] = "smtp"
 
@@ -118,8 +123,13 @@ class Settings(BaseSettings):
                 raise ValueError("PP_PSEUDONYMIZATION_KEY must be set outside local/test")
             if self.email_provider == "memory":
                 raise ValueError("memory email provider is not allowed outside local/test")
+            if self.ai_provider == "gemini" and self.gemini_tier == "free":
+                # Unpaid tier trains on inputs, allows human review, excludes EEA/UK/CH users.
+                raise ValueError("Gemini free tier is not allowed outside local/test")
         if self.env == "production" and (
-            self.ai_provider == "mock" or self.moderation_provider == "mock"
+            self.ai_provider == "mock"
+            or self.ai_image_provider == "mock"
+            or self.moderation_provider == "mock"
         ):
             raise ValueError("Mock AI/moderation providers are refused in production")
         return self

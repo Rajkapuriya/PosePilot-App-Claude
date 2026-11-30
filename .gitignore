@@ -50,3 +50,7 @@ Thumbs.db
 
 # Generated
 backend/openapi.json
+
+# Docker-free dev server data (database, photos, generated secrets)
+.devdata/
+.testdata/
